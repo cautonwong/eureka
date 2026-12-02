@@ -1,0 +1,64 @@
+usage: west list [-h] [-a | -i] [--manifest-path-from-yaml] [-f FORMAT]
+                 [PROJECT ...]
+
+Print information about projects in the west manifest,
+using format strings.
+
+positional arguments:
+  PROJECT               projects (by name or path) to operate on; see ACTIVE
+                        PROJECTS below
+
+options:
+  -h, --help            show this help message and exit
+  -a, --all             include inactive projects
+  -i, --inactive        list only inactive projects
+  --manifest-path-from-yaml
+                        print the manifest repository's path according to the
+                        manifest file YAML, which may disagree with the
+                        manifest.path configuration option
+  -f FORMAT, --format FORMAT
+                        format string to use to list each project; see FORMAT
+                        STRINGS below.
+
+ACTIVE PROJECTS
+---------------
+
+Default output is limited to "active" projects as determined by the:
+
+- "group-filter" manifest file section
+- "manifest.group-filter" local configuration option in .west/config
+
+To include inactive projects as well, use "--all" or give an explicit
+list of projects (by name or path). See the west documentation for
+more details on active projects.
+
+Note: To list only inactive projects you can use --inactive.
+
+FORMAT STRINGS
+--------------
+
+Projects are listed using a Python 3 format string. Arguments
+to the format string are accessed by name.
+
+The default format string is:
+
+"{name:12} {path:28} {revision:40} {url}"
+
+The following arguments are available:
+
+- name: project name in the manifest
+- description: project description in the manifest
+- url: full remote URL as specified by the manifest
+- path: the relative path to the project from the top level,
+  as specified in the manifest where applicable
+- abspath: absolute and normalized path to the project
+- posixpath: like abspath, but in posix style, that is, with '/'
+  as the separator character instead of '\'
+- revision: project's revision as it appears in the manifest
+- sha: project's revision as a SHA. Note that use of this requires
+  that the project has been cloned.
+- cloned: "cloned" if the project has been cloned, "not-cloned"
+  otherwise
+- active: "active" if the project is currently active, "inactive" otherwise
+- clone_depth: project clone depth if specified, "None" otherwise
+- groups: project groups, as a comma-separated list

@@ -1,0 +1,129 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../..",
+  "unit": "src/west/util.py",
+  "language": "python",
+  "kind": "pyo3",
+  "crate_name": "util-rs",
+  "exports": [
+    {
+      "name": "escapes_directory",
+      "file": "src/west/util.py",
+      "line": 34,
+      "params": [
+        {
+          "name": "path",
+          "ts_type": "PathType",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "directory",
+          "ts_type": "PathType",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "boolean",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "quote_sh_list",
+      "file": "src/west/util.py",
+      "line": 60,
+      "params": [
+        {
+          "name": "cmd",
+          "ts_type": "(string | pypath)[]",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "wrap",
+      "file": "src/west/util.py",
+      "line": 65,
+      "params": [
+        {
+          "name": "text",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "indent",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "string[]",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "west_dir",
+      "file": "src/west/util.py",
+      "line": 74,
+      "params": [
+        {
+          "name": "start",
+          "ts_type": "PathType | undefined",
+          "optional": true,
+          "rest": false,
+          "default": "None"
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "expand_path",
+      "file": "src/west/util.py",
+      "line": 109,
+      "params": [
+        {
+          "name": "path",
+          "ts_type": "PathType",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "pypath",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": [
+    {
+      "name": "west_topdir",
+      "file": "src/west/util.py",
+      "line": 86,
+      "reason": "reads the environment (`os.environ`): the recording would hold this machine's value"
+    },
+    {
+      "name": "WestNotFound",
+      "file": "src/west/util.py",
+      "line": 70,
+      "reason": "class: inherits from RuntimeError"
+    }
+  ],
+  "end_state": "scaffold"
+}

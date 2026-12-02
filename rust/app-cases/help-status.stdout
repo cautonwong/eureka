@@ -1,0 +1,29 @@
+usage: west status [-h] [-a] [PROJECT ...]
+
+Runs "git status" for each of the specified projects.
+            Unknown arguments are passed to "git status".
+
+            Note: If you are looking to find untracked files and directories
+            in the workspace use "west manifest --untracked".
+
+positional arguments:
+  PROJECT     projects (by name or path) to operate on; defaults to active
+              cloned projects
+
+options:
+  -h, --help  show this help message and exit
+  -a, --all   include output for inactive projects
+
+ACTIVE PROJECTS
+---------------
+
+Default output is limited to "active" projects as determined by the:
+
+- "group-filter" manifest file section
+- "manifest.group-filter" local configuration option in .west/config
+
+To include inactive projects as well, use "--all" or give an explicit
+list of projects (by name or path). See the west documentation for
+more details on active projects.
+
+Regardless of the above, output is limited to cloned projects.

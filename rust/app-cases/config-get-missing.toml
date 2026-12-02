@@ -1,0 +1,7 @@
+bin.name = "west"
+args = ["config", "manifest.nonexistent"]
+env.add.WEST_CONFIG_GLOBAL = "/dev/null"
+env.add.WEST_CONFIG_SYSTEM = "/dev/null"
+status.code = 1
+fs.sandbox = true
+fs.base = "config-get-missing.in"

@@ -1,0 +1,14 @@
+{
+  "unit": "src/west/util.py",
+  "files": 1,
+  "fingerprint": "835298ee7d9ecc81",
+  "loosened": {
+    "float_tolerance": null,
+    "ignore_key_order": false
+  },
+  "cases": 553,
+  "cases_hash": "98d89fb6b682c49d",
+  "generated": 553,
+  "dropped": 0,
+  "inapplicable": 0
+}

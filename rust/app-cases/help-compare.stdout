@@ -1,0 +1,77 @@
+usage: west compare [-h] [-a] [--exit-code]
+                    [--ignore-branches | --no-ignore-branches] [-f FORMAT]
+                    [PROJECT ...]
+
+Compare each project's working tree state against the results
+of the most recent successful "west update" command.
+
+This command prints output for a project if (and only if)
+at least one of the following is true:
+
+1. its checked out commit (HEAD) is different than the commit
+   checked out by the most recent successful "west update"
+   (which the manifest-rev branch will point to)
+2. its working tree is not clean (i.e. there are local uncommitted
+   changes)
+3. it has a local checked out branch (unless the configuration
+   option compare.ignore-branches is true or --ignore-branches
+   is given on the command line, either of which disable this)
+
+The command also prints output for the manifest repository if it
+has nonempty status.
+
+The default output is meant to be human-readable, and may change.
+It is not a stable interface to write scripts against. If you need
+machine-readable output (e.g. to feed back into "west update" or
+"west forall"), pass --format; see FORMAT STRINGS below.
+
+This command requires git 2.22 or later.
+
+positional arguments:
+  PROJECT               projects (by name or path) to operate on; defaults to
+                        active cloned projects
+
+options:
+  -h, --help            show this help message and exit
+  -a, --all             include output for inactive projects
+  --exit-code           exit with status code 1 if status output was printed
+                        for any project
+  --ignore-branches, --no-ignore-branches
+                        skip output for projects with checked out branches and
+                        clean working trees if the branch is at the same
+                        commit as the last "west update"
+  -f FORMAT, --format FORMAT
+                        if given, print one line per project with changes
+                        using this format string (stable, machine-readable
+                        output); see FORMAT STRINGS below
+
+ACTIVE PROJECTS
+---------------
+
+Default output is limited to "active" projects as determined by the:
+
+- "group-filter" manifest file section
+- "manifest.group-filter" local configuration option in .west/config
+
+To include inactive projects as well, use "--all" or give an explicit
+list of projects (by name or path). See the west documentation for
+more details on active projects.
+
+Regardless of the above, output is limited to cloned projects.
+
+FORMAT STRINGS
+--------------
+
+When --format is given, "west compare" prints one line per project
+with changes, rendered using the given Python format string. The
+supported keys are the same ones documented in "west list --help".
+Unlike the default output, --format output is a stable interface
+suitable for scripting, for example:
+
+POSIX:
+
+    west compare --format '{name}' | while read -r name; do west update "$name"; done
+
+PowerShell:
+
+    west compare --format '{name}' | ForEach-Object { west update $_ }

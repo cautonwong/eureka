@@ -1,0 +1,27 @@
+usage: west diff [-h] [-a] [-m] [PROJECT ...]
+
+Runs "git diff" on each of the specified projects.
+            Unknown arguments are passed to "git diff".
+
+positional arguments:
+  PROJECT         projects (by name or path) to operate on; defaults to active
+                  cloned projects
+
+options:
+  -h, --help      show this help message and exit
+  -a, --all       include output for inactive projects
+  -m, --manifest  show changes relative to "manifest-rev"
+
+ACTIVE PROJECTS
+---------------
+
+Default output is limited to "active" projects as determined by the:
+
+- "group-filter" manifest file section
+- "manifest.group-filter" local configuration option in .west/config
+
+To include inactive projects as well, use "--all" or give an explicit
+list of projects (by name or path). See the west documentation for
+more details on active projects.
+
+Regardless of the above, output is limited to cloned projects.

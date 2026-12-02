@@ -1,0 +1,142 @@
+usage: 
+  init with a repository:
+  west init [-m URL] [--mr MF_REVISION] [--mf FILE] [--mp SUBPATH]
+                [-o=GIT_CLONE_OPTION] [-t WORKSPACE_DIR] [directory]
+
+  init with an existing local manifest:
+  west init -l [-t WORKSPACE_DIR] [--mf FILE] [--mp SUBPATH] [manifest_directory]
+
+Initialize a west workspace (topdir) from a west manifest (`west.yml`) by
+creating a `.west` directory in the topdir and a local configuration file
+`.west/config`.
+The West manifest can come from either a git repository (that will be cloned
+during workspace initialization) or from an already existing local directory.
+
+West only reads the manifest data from the manifest tree.
+In detail, this is the manifest file and any files it imports. Everything else
+in that tree is not used by west at all (including git history or branches).
+
+Common arguments
+----------------
+In a nutshell:
+
+    topdir/manifest.path/manifest.file
+
+Each component can have subdirectories, even the last one despite its name
+`manifest.file`.
+
+-t / --topdir WORKSPACE_DIR
+    The workspace directory; `.west` is created inside it. Defaults are
+    described per mode below.
+
+--mp / --manifest-path SUBPATH
+    Path, relative to the workspace, where the manifest tree
+    lives within the workspace (sets the `manifest.path` config option).
+    In remote mode: where the manifest repository is cloned.
+    In local mode: a newer and clearer alternative to the positional argument.
+
+--mf / --manifest-file FILE
+    Path of the manifest file inside the manifest directory (sets the
+    `manifest.file` config option); relative to `manifest.path` and may
+    include subdirectories. Defaults to 'west.yml'.
+
+1. Using a Manifest Repository (default)
+----------------------------------------
+West clones the repository provided via `-m / --manifest-url`.
+Note, that the repository must contain a west manifest.
+
+The topdir (where `.west` is created) is determined as follows:
+- argument `-t / --topdir` if provided
+- otherwise: the positional argument `directory` if provided (deprecated;
+  prefer `-t/--topdir`)
+- otherwise: the current working directory
+
+The positional argument `directory` and `-t / --topdir` cannot be combined
+in cloning mode; use `--manifest-path SUBPATH` instead to control where
+within the workspace the manifest repository is cloned (defaults to the
+manifest's `self: path:` if declared, otherwise the manifest URL's basename,
+e.g. <topdir>/zephyr).
+
+With `--mr`, the revision (branch, tag, or sha) of the repository can be
+specified that will be used. It defaults to the repository's default branch.
+
+2. Using a Local Manifest
+-------------------------
+If `-l / --local` is given, west initializes a workspace from an already
+present manifest tree.
+
+The topdir (where `.west` is created) is determined as follows:
+- argument `-t / --topdir` if provided
+- otherwise (legacy form): `manifest_directory`'s parent, or the current
+  working directory if neither the positional nor `--manifest-path` is given
+
+The manifest tree location can be specified either as the positional
+argument `manifest_directory` (a path to the manifest directory) or via the
+newer `--manifest-path` (a subdirectory of the workspace). The two forms
+cannot be combined.
+
+Known Issues
+------------
+'west init' renames and/or deletes temporary files inside the
+workspace being created. This fails on some filesystems when some
+development tool or any other program is trying to read/index these
+temporary files at the same time. For instance, it is required to stop
+Visual Studio Code before running 'west init` on the Windows NTFS
+filesystem. Find other, similar "Access is denied" examples in west
+issue #558.
+This is not required with most Linux filesystems that have an inode
+indirection layer and can wait to
+finalize the deletion until there is no concurrent user left.
+If you cannot identify or cannot stop the background scanner
+that is interfering with renames on your system, try the --rename-delay hack
+below.
+
+positional arguments:
+  directory             With --local: the path to a local directory which
+                        contains a west manifest (west.yml); cannot be
+                        combined with --manifest-path. Without --local (remote
+                        mode): the workspace directory where .west will be
+                        created. This form is deprecated; prefer -t/--topdir.
+                        It cannot be combined with -t.
+
+options:
+  -h, --help            show this help message and exit
+  -m URL, --manifest-url URL
+                        manifest repository URL to clone; cannot be combined
+                        with -l
+  -o GIT_CLONE_OPTION, --clone-opt GIT_CLONE_OPTION
+                        additional option to pass to 'git clone' (e.g.
+                        '-o=--depth=1'); may be given more than once; cannot
+                        be combined with -l
+  --mr MF_REVISION, --manifest-rev MF_REVISION
+                        manifest repository branch or tag name to check out
+                        first; cannot be combined with -l
+  -l, --local           initialize workspace from an already existing local
+                        manifest instead of cloning a git repository; cannot
+                        be combined with -m
+  --mf FILE, --manifest-file FILE
+                        manifest file name (sets the manifest.file config
+                        option); the relative path of the manifest file within
+                        the manifest directory. Defaults to west.yml.
+  --mp SUBPATH, --manifest-path SUBPATH
+                        path of the manifest repository within the workspace
+                        (sets the manifest.path config option); SUBPATH must
+                        be relative and is interpreted relative to the
+                        workspace root (-t/--topdir, the positional directory
+                        in remote mode, or cwd, in that order); in remote mode
+                        this is where the manifest repository is cloned and
+                        defaults to the manifest's "self: path:" if declared,
+                        otherwise the manifest URL's basename (e.g. "zephyr");
+                        in local mode this is an alternative to the positional
+                        argument and cannot be combined with it
+  -t WORKSPACE_DIR, --topdir WORKSPACE_DIR
+                        the workspace directory where .west directory will be
+                        created (WORKSPACE_DIR/.west); the workspace directory
+                        may already exist and WORKSPACE_DIR/.west must not
+                        exist
+  --rename-delay RENAME_DELAY
+                        Number of seconds to wait before renaming some
+                        temporary directories. Some filesystems like NTFS
+                        cannot rename files in use; see above. This is a HACK
+                        that may or may not give enough time for some random
+                        background scanner to complete.

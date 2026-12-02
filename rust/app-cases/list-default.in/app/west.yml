@@ -1,0 +1,19 @@
+manifest:
+  defaults:
+    remote: upstream
+    revision: main
+  remotes:
+    - name: upstream
+      url-base: https://example.com/org
+  group-filter:
+    - -optional
+  projects:
+    - name: alpha
+      path: modules/alpha
+      groups:
+        - core
+    - name: beta
+      path: modules/beta
+      revision: v2.0
+      groups:
+        - optional

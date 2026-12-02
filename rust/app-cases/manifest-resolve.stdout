@@ -1,0 +1,12 @@
+manifest:
+  version: '1.2'
+  projects:
+  - name: p2
+    url: https://other.example.com/p2
+    revision: v1.0
+  - name: p1
+    url: https://example.com/p1
+    revision: main
+    path: ext/p1
+  self:
+    path: app

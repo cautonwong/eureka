@@ -1,0 +1,6 @@
+west-commands:
+  - file: scripts/my_ext.py
+    commands:
+      - name: custom-build
+        class: CustomBuild
+        help: run a custom build

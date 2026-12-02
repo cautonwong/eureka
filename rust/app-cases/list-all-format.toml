@@ -1,0 +1,7 @@
+bin.name = "west"
+args = ["list", "-a", "-f", "{name}|{path}|{revision}|{url}|{groups}"]
+env.add.WEST_CONFIG_GLOBAL = "/dev/null"
+env.add.WEST_CONFIG_SYSTEM = "/dev/null"
+status.code = 0
+fs.sandbox = true
+fs.base = "list-all-format.in"

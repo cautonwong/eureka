@@ -1,0 +1,5 @@
+FATAL ERROR: already initialized in [CWD], aborting.
+  Hint: if you do not want a workspace there, 
+  remove this directory and re-run this command:
+
+  [CWD]/.west

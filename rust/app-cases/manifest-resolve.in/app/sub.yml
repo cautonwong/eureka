@@ -1,0 +1,8 @@
+manifest:
+  remotes:
+    - name: r2
+      url-base: https://other.example.com
+  projects:
+    - name: p2
+      remote: r2
+      revision: v1.0

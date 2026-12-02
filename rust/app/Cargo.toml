@@ -1,0 +1,27 @@
+profile = { release.lto = true, release.codegen-units = 1 }
+[package]
+name = "west"
+version = "0.1.0"
+edition = "2024"
+publish = false
+description = "`west` in Rust, lifted by rust-anything from its front door"
+rust-version = "1.97"
+
+[[bin]]
+name = "west"
+path = "src/main.rs"
+
+[dependencies]
+clap = "4"
+regex = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order", "float_roundtrip", "unbounded_depth"] }
+shlex = "1"
+util-rs = { path = "../util-rs", default-features = false }
+validate-rs = { path = "../validate-rs", default-features = false }
+
+[dev-dependencies]
+tempfile = "3"
+trycmd = "1"
+
+[workspace]

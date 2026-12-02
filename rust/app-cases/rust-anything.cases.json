@@ -1,0 +1,192 @@
+{
+  "schema": "rust-anything-cases/1",
+  "original": {
+    "runtime": "python3 Python 3.10.12"
+  },
+  "cases": {
+    "alias-expansion": {
+      "digest": "6cd594d461092f2b59190a5c25a50363c882944d5f9321f451903a06a5478151",
+      "wild": []
+    },
+    "compare-uncloned": {
+      "digest": "65772dbb110fc9749bf3e73d6aa389ff2231d6f5bf72378947b4cefbc4008af8",
+      "wild": []
+    },
+    "config-delete-key": {
+      "digest": "6c76119545aa53fd56efd832d99186e4ff85e0f0a6295d6bee8538a6f0e84890",
+      "wild": []
+    },
+    "config-get-key": {
+      "digest": "e819edf5632283c875f7f026f5dc27be1fbbb0504f097d00b2eb2c8377ab0138",
+      "wild": []
+    },
+    "config-get-missing": {
+      "digest": "aa96b7bc82acde5bdd18432bf3587f8735b0e1c8332c8f87844dcb074a8c34de",
+      "wild": []
+    },
+    "config-invalid-name": {
+      "digest": "bb123afbed985dccc50dd8d933b414bd9355ce50f3d3215681dda831e77e00b2",
+      "wild": []
+    },
+    "config-list-ws": {
+      "digest": "2d5e9ff494fc996226fe3d0db51de499c82a940a03a7425460787f32a57048a4",
+      "wild": []
+    },
+    "config-local-set": {
+      "digest": "687f3e646d908141e93215cf513db7e529140e072a31a867292136cbf3b5698d",
+      "wild": []
+    },
+    "config-set-and-write": {
+      "digest": "35cb1c741b1910cc9f4f1ff34336d8878f04a1b2e50f58755aa8233fb9542e46",
+      "wild": []
+    },
+    "diff-uncloned": {
+      "digest": "f5a00ed9210d041b734c689e87d7154a21e1873470f532b352b5a8f7d46e4c3e",
+      "wild": []
+    },
+    "forall-uncloned": {
+      "digest": "0eee603fb214084a82abe07162d43f2d1a73938a814a83246daf00e12ef1f465",
+      "wild": []
+    },
+    "grep-uncloned": {
+      "digest": "f3dea49a4e4a830fc7cdfb485f5f0910626e45dc2239f36157fd7a1950ef1dc5",
+      "wild": []
+    },
+    "help-cmd": {
+      "digest": "f17e5562cee4051d67744fccbbe9e2e5810bd693b778d2f2d44c67cdde8ccea1",
+      "wild": []
+    },
+    "help-compare": {
+      "digest": "c21b69a16d92529a67779d126bad364e0eb66f7cc6e8653fcc4c163abe238320",
+      "wild": []
+    },
+    "help-config": {
+      "digest": "9c572e47b96da7e12c99b6740efea4a59a70aad523117c2fa8f5409f17c9918d",
+      "wild": []
+    },
+    "help-diff": {
+      "digest": "56332528bb13ff449df33477f08254970567a544bee279c23eda8ea07014d9df",
+      "wild": []
+    },
+    "help-flag": {
+      "digest": "a130f59e15da557504f719d073843d007561aacc366f24495fd29a45f704e78b",
+      "wild": []
+    },
+    "help-forall": {
+      "digest": "a3d3bd060d6451f9d4c964f5d2ffa3af4f4b2e7ffdb1e6c0791be21525841a30",
+      "wild": []
+    },
+    "help-grep": {
+      "digest": "6bb531c66670d7e5824cdb6abdf027676b3f84b22bec0f8edaa152eb8392c4be",
+      "wild": []
+    },
+    "help-in-ws-with-ext": {
+      "digest": "e3719c9713ac8189b3abdfa72dcc258314dae888a8e2d71c28a1b3e9158b9c19",
+      "wild": []
+    },
+    "help-init": {
+      "digest": "a90682ae692af2fe8730deee0565dccc4ca17a3f81720b794a094577dd361059",
+      "wild": []
+    },
+    "help-list": {
+      "digest": "8a4634ba57d166660d802a4edd10f4275effe3048d458eb6d31756ca1096ff25",
+      "wild": []
+    },
+    "help-manifest": {
+      "digest": "8d2e09ba4f92d9f5049fda84ad4aeb7b20c134ca8aa591ae450ffaa01438d3e4",
+      "wild": []
+    },
+    "help-status": {
+      "digest": "af7a0410c3926f4dff9324ca233767ffbb743e9acf5e149d9f531f1d0fdfbb62",
+      "wild": []
+    },
+    "help-topdir": {
+      "digest": "eed5de731cc41ca7e1515a795433e0792878d28e30db2e25ac5c043a61526ec1",
+      "wild": []
+    },
+    "help-update": {
+      "digest": "3a5d1ec529b14695e022c994b1854646264f4fea9b10c0a1b21282cc7622726e",
+      "wild": []
+    },
+    "init-already-exists": {
+      "digest": "242f5fefdc8f065d3c9c0cd93cec957696f40d5be5fd47fe80755930a933ba4d",
+      "wild": []
+    },
+    "init-local-ok": {
+      "digest": "9d21a2423a543e68fbb6fc4b7a6d15b1ba50249582d0b30bfaca8758756257a8",
+      "wild": []
+    },
+    "list-all-format": {
+      "digest": "8dcdf77fe1f567fdf56c66b995b14cc2c43c33c271b5325ba39d4c4e2548adea",
+      "wild": []
+    },
+    "list-default": {
+      "digest": "7993c5caa170f47ab4cea138525fe105b8d24d5741aad9339324095b578a3b8f",
+      "wild": []
+    },
+    "list-specific-project": {
+      "digest": "51a8d779244183935d3eba3c0ec290f2d3c903d016bafb2453fdba562f5fc0b6",
+      "wild": []
+    },
+    "list-unknown-project": {
+      "digest": "ae10032c77c32efc4ed45c6cb9e48e83e66c2cb2b9f58617473d9643e06ccc3e",
+      "wild": []
+    },
+    "manifest-path": {
+      "digest": "b5edd51305badd08a6d02da2dfe22ed2a71a9476d940bd89410b02ece345c802",
+      "wild": []
+    },
+    "manifest-resolve": {
+      "digest": "4210699a9598aacc5df684f685846997b6b04c71b9e8c3297294841a1933fdb8",
+      "wild": []
+    },
+    "manifest-resolve-out": {
+      "digest": "a9a3773dbb92a54919f6501654c9900853e94d262a06fd703030ae382ddb3658",
+      "wild": []
+    },
+    "manifest-validate-bad": {
+      "digest": "0b1ca4d5c948497c824691482d90c71be8690d06ed15803f42cd8928a0efd4f6",
+      "wild": []
+    },
+    "manifest-validate-ok": {
+      "digest": "b4e2df299f4d632dfee5a8f3ad196d0448d1885f5c4c3c9d2cf4bff2a3b8c2e5",
+      "wild": []
+    },
+    "no-args": {
+      "digest": "ce2768799fd98baafef2ec29851973fe49d319d0a0b907ade7dc4747d723420c",
+      "wild": []
+    },
+    "selfupdate-cmd": {
+      "digest": "c5c65ee415b6c1eae5b9e6330de2df5ad33ca41d17aa17a52cb643b15e44e933",
+      "wild": []
+    },
+    "status-uncloned": {
+      "digest": "880e8d23f03824aae2b179b6d0b9e5728e1d0f0c23952f6c90d6299f6beb25a1",
+      "wild": []
+    },
+    "topdir-inside-ws": {
+      "digest": "3f494cf31f4947d1e3002a4839a0f63f0b24cbec9f7d69947f8d81bef59d2d76",
+      "wild": []
+    },
+    "topdir-outside-ws": {
+      "digest": "bce0d0349af7321e2b001047f5f9137612fd5df72d4b5939633175d3d599c75a",
+      "wild": []
+    },
+    "unknown-cmd": {
+      "digest": "770a103c45d7bf0869f42d02cc7a558089d60b3ba74ba6a36ae5d309138ca380",
+      "wild": []
+    },
+    "update-empty-manifest": {
+      "digest": "1b432e17f8a15c8593057b071fef55f4320865fd366ca48b237faa5de348733d",
+      "wild": []
+    },
+    "version-long": {
+      "digest": "ed43c2ebdfb5ca451e9a92cdfb05fb14804862b2ca066a1ed643f9924028e1d2",
+      "wild": []
+    },
+    "version-short": {
+      "digest": "78783bb34d16bfcc5f272363950de2b8dc58c62356564c5064ed1aa6ca5dd03e",
+      "wild": []
+    }
+  }
+}

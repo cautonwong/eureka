@@ -1,0 +1,7 @@
+bin.name = "west"
+args = ["topdir"]
+env.add.WEST_CONFIG_GLOBAL = "/dev/null"
+env.add.WEST_CONFIG_SYSTEM = "/dev/null"
+env.add.ZEPHYR_BASE = ""
+status.code = 1
+fs.sandbox = true

@@ -1,0 +1,48 @@
+{
+  "schema": "rust-anything/front-door@1",
+  "name": "west",
+  "commands": [
+    "compare",
+    "config",
+    "diff",
+    "forall",
+    "grep",
+    "list",
+    "ls-mod",
+    "manifest",
+    "status",
+    "topdir",
+    "update"
+  ],
+  "units": [
+    {
+      "name": "util",
+      "crate": "util-rs",
+      "path": "../util-rs",
+      "commands": [
+        "topdir",
+        "config",
+        "west"
+      ],
+      "switch": "RUST_ANYTHING_UNIT_UTIL"
+    },
+    {
+      "name": "validate",
+      "crate": "validate-rs",
+      "path": "../validate-rs",
+      "commands": [
+        "manifest",
+        "list",
+        "compare",
+        "diff",
+        "status",
+        "forall",
+        "grep",
+        "update",
+        "ls-mod"
+      ],
+      "switch": "RUST_ANYTHING_UNIT_VALIDATE"
+    }
+  ],
+  "lifted": true
+}

@@ -1,0 +1,13 @@
+manifest:
+  defaults:
+    remote: r1
+    revision: main
+  remotes:
+    - name: r1
+      url-base: https://example.com
+  self:
+    path: app
+    import: sub.yml
+  projects:
+    - name: p1
+      path: ext/p1

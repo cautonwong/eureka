@@ -1,0 +1,4 @@
+[manifest]
+path = my_manifest
+file = west.yml
+

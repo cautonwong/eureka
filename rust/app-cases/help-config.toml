@@ -1,0 +1,6 @@
+bin.name = "west"
+args = ["help", "config"]
+env.add.WEST_CONFIG_GLOBAL = "/dev/null"
+env.add.WEST_CONFIG_SYSTEM = "/dev/null"
+status.code = 0
+fs.sandbox = true

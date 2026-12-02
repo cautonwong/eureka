@@ -1,0 +1,3 @@
+=== Initializing with existing manifest my_manifest
+--- Creating [CWD]/.west and local configuration file
+=== Initialized. Now run "west update" inside [CWD].

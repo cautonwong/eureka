@@ -1,0 +1,7 @@
+manifest:
+  remotes:
+    - name: upstream
+      url-base: https://example.com/org
+  projects:
+    - name: alpha
+      remote: upstream

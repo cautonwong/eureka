@@ -1,0 +1,61 @@
+usage: west forall [-h] -c COMMAND [-C CWD] [-a] [-g GROUPS] [PROJECT ...]
+
+Runs a shell (on a Unix OS) or batch (on Windows) command
+within the repository of each of the specified PROJECTs.
+
+The following variables are set when running your command:
+    WEST_PROJECT_NAME
+    WEST_PROJECT_PATH
+    WEST_PROJECT_ABSPATH (depends on topdir)
+    WEST_PROJECT_REVISION
+    WEST_PROJECT_URL
+    WEST_PROJECT_REMOTE
+
+Use proper escaping, for example:
+
+    west forall -c "echo \$WEST_PROJECT_NAME"
+
+The WEST_PROJECT_* values are purely based on the manifest
+file(s). In case of changes unknown to west, these values
+may or may not still match what your system has become when
+you run the command.
+
+If the command has multiple words, you must quote the -c
+option to prevent the shell from splitting it up. Since
+the command is run through the shell, you can use
+wildcards and the like.
+
+For example, the following command will list the contents
+of proj-1's and proj-2's repositories on Linux and macOS,
+in long form:
+
+    west forall -c "ls -l" proj-1 proj-2
+
+positional arguments:
+  PROJECT               projects (by name or path) to operate on; defaults to
+                        active cloned projects
+
+options:
+  -h, --help            show this help message and exit
+  -c COMMAND
+  -C CWD                run commands from this directory; defaults to each
+                        project's paths if omitted
+  -a, --all             include inactive projects
+  -g GROUPS, --group GROUPS
+                        only run COMMAND if a project is in this group; if
+                        given more than once, the command will be run if the
+                        project is in any of the groups
+
+ACTIVE PROJECTS
+---------------
+
+Default output is limited to "active" projects as determined by the:
+
+- "group-filter" manifest file section
+- "manifest.group-filter" local configuration option in .west/config
+
+To include inactive projects as well, use "--all" or give an explicit
+list of projects (by name or path). See the west documentation for
+more details on active projects.
+
+Regardless of the above, output is limited to cloned projects.

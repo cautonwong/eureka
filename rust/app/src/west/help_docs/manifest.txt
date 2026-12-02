@@ -1,0 +1,51 @@
+usage: west manifest [-h]
+                     (--resolve | --freeze | --validate | --path | --untracked)
+                     [-o OUT] [--active-only]
+
+Manages the west manifest.
+
+The following actions are available. You must give exactly one.
+
+- --resolve: print the current manifest with all imports applied,
+  as an equivalent single manifest file. Any imported manifests
+  must be cloned locally (with "west update").
+
+- --freeze: like --resolve, but with all project revisions
+  converted to their current SHAs, based on the latest manifest-rev
+  branches. All projects must be cloned (with "west update").
+
+- --validate: print an error and exit the process unsuccessfully
+  if the current manifest cannot be successfully parsed.
+  If the manifest can be parsed, print nothing and exit
+  successfully.
+
+- --path: print the path to the top level manifest file.
+  If this file uses imports, it will not contain all the
+  manifest data.
+
+- --untracked: print all files and directories inside the workspace that
+  are not tracked or managed by west. This effectively means any
+  file or directory that is outside all of the projects' directories on
+  disk (regardless of whether those projects are active or inactive).
+  This is similar to `git status` for untracked files. The
+  output format is relative to the current working directory and is
+  stable and suitable as input for scripting.
+
+If the manifest file does not use imports, and all project
+revisions are SHAs, the --freeze and --resolve output will
+be identical after a "west update".
+
+options:
+  -h, --help         show this help message and exit
+  --resolve          print the manifest with all imports resolved
+  --freeze           print the resolved manifest with SHAs for all project
+                     revisions
+  --validate         validate the current manifest, exiting with an error if
+                     there are issues
+  --path             print the top level manifest file's path
+  --untracked        print all files and directories not managed or tracked by
+                     west
+
+options for --resolve and --freeze:
+  -o OUT, --out OUT  output file, default is standard output
+  --active-only      only resolve active projects

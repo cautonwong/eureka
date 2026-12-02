@@ -1,0 +1,7 @@
+bin.name = "west"
+args = ["grep", "needle"]
+env.add.WEST_CONFIG_GLOBAL = "/dev/null"
+env.add.WEST_CONFIG_SYSTEM = "/dev/null"
+status.code = 0
+fs.sandbox = true
+fs.base = "grep-uncloned.in"

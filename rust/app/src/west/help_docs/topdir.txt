@@ -1,0 +1,10 @@
+usage: west topdir [-h]
+
+Prints the absolute path of the current west workspace's
+top directory.
+
+This is the directory containing .west. All project
+paths in the manifest are relative to this top directory.
+
+options:
+  -h, --help  show this help message and exit

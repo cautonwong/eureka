@@ -1,0 +1,1 @@
+FATAL ERROR: can't run west manifest; it requires the manifest, which was not available. Try "west -vv manifest --validate" to debug.

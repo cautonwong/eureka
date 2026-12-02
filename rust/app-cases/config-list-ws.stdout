@@ -1,0 +1,3 @@
+manifest.path=app
+manifest.file=west.yml
+zephyr.base=zephyr

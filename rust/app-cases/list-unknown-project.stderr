@@ -1,0 +1,2 @@
+FATAL ERROR: unknown project name/path: does_not_exist
+  Hint: use "west list" to list all projects.

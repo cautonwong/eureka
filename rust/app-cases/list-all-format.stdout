@@ -1,0 +1,3 @@
+manifest|app|HEAD|N/A|
+alpha|modules/alpha|main|https://example.com/org/alpha|core
+beta|modules/beta|v2.0|https://example.com/org/beta|optional

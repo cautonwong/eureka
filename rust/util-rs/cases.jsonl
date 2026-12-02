@@ -1,0 +1,553 @@
+{"fn": "escapes_directory", "args": [{}, "x"], "error": "TypeError: expected str, bytes or os.PathLike object, not dict", "post": true}
+{"fn": "escapes_directory", "args": ["x", null], "error": "TypeError: expected str, bytes or os.PathLike object, not NoneType", "post": true}
+{"fn": "escapes_directory", "args": [0, true], "error": "TypeError: expected str, bytes or os.PathLike object, not int", "post": true}
+{"fn": "escapes_directory", "args": [0, "x"], "error": "TypeError: expected str, bytes or os.PathLike object, not int", "post": true}
+{"fn": "escapes_directory", "args": [0, []], "error": "TypeError: expected str, bytes or os.PathLike object, not int", "post": true}
+{"fn": "escapes_directory", "args": [["a", 1], {"a": {"b": "c"}}], "error": "TypeError: expected str, bytes or os.PathLike object, not list", "post": true}
+{"fn": "escapes_directory", "args": [{"a": {"b": "c"}}, 0], "error": "TypeError: expected str, bytes or os.PathLike object, not dict", "post": true}
+{"fn": "escapes_directory", "args": ["x", ["a", 1]], "error": "TypeError: expected str, bytes or os.PathLike object, not list", "post": true}
+{"fn": "escapes_directory", "args": [["a", 1], ["a", 1]], "error": "TypeError: expected str, bytes or os.PathLike object, not list", "post": true}
+{"fn": "escapes_directory", "args": [0, {"a": {"b": "c"}}], "error": "TypeError: expected str, bytes or os.PathLike object, not int", "post": true}
+{"fn": "escapes_directory", "args": [[], null], "error": "TypeError: expected str, bytes or os.PathLike object, not list", "post": true}
+{"fn": "escapes_directory", "args": [{"a": "b"}, ["a", 1]], "error": "TypeError: expected str, bytes or os.PathLike object, not dict", "post": true}
+{"fn": "escapes_directory", "args": ["x", {"a": {"b": "c"}}], "error": "TypeError: expected str, bytes or os.PathLike object, not dict", "post": true}
+{"fn": "escapes_directory", "args": ["x", []], "error": "TypeError: expected str, bytes or os.PathLike object, not list", "post": true}
+{"fn": "escapes_directory", "args": [{}, 0], "error": "TypeError: expected str, bytes or os.PathLike object, not dict", "post": true}
+{"fn": "escapes_directory", "args": [[], true], "error": "TypeError: expected str, bytes or os.PathLike object, not list", "post": true}
+{"fn": "escapes_directory", "args": [true, {}], "error": "TypeError: expected str, bytes or os.PathLike object, not bool", "post": true}
+{"fn": "escapes_directory", "args": [{"a": {"b": "c"}}, null], "error": "TypeError: expected str, bytes or os.PathLike object, not dict", "post": true}
+{"fn": "escapes_directory", "args": [true, []], "error": "TypeError: expected str, bytes or os.PathLike object, not bool", "post": true}
+{"fn": "escapes_directory", "args": [[], {"a": "b"}], "error": "TypeError: expected str, bytes or os.PathLike object, not list", "post": true}
+{"fn": "escapes_directory", "args": [{"a": {"b": "c"}}, ["a", 1]], "error": "TypeError: expected str, bytes or os.PathLike object, not dict", "post": true}
+{"fn": "escapes_directory", "args": [null, 0], "error": "TypeError: expected str, bytes or os.PathLike object, not NoneType", "post": true}
+{"fn": "escapes_directory", "args": [null, ["a", 1]], "error": "TypeError: expected str, bytes or os.PathLike object, not NoneType", "post": true}
+{"fn": "escapes_directory", "args": [null, "x"], "error": "TypeError: expected str, bytes or os.PathLike object, not NoneType", "post": true}
+{"fn": "escapes_directory", "args": [null, null], "error": "TypeError: expected str, bytes or os.PathLike object, not NoneType", "post": true}
+{"fn": "escapes_directory", "args": [{}, ["a", 1]], "error": "TypeError: expected str, bytes or os.PathLike object, not dict", "post": true}
+{"fn": "escapes_directory", "args": [[], []], "error": "TypeError: expected str, bytes or os.PathLike object, not list", "post": true}
+{"fn": "escapes_directory", "args": [[], 0], "error": "TypeError: expected str, bytes or os.PathLike object, not list", "post": true}
+{"fn": "escapes_directory", "args": [[], {}], "error": "TypeError: expected str, bytes or os.PathLike object, not list", "post": true}
+{"fn": "escapes_directory", "args": [null, []], "error": "TypeError: expected str, bytes or os.PathLike object, not NoneType", "post": true}
+{"fn": "escapes_directory", "args": [{}, {"a": "b"}], "error": "TypeError: expected str, bytes or os.PathLike object, not dict", "post": true}
+{"fn": "escapes_directory", "args": [{"a": {"b": "c"}}, {"a": "b"}], "error": "TypeError: expected str, bytes or os.PathLike object, not dict", "post": true}
+{"fn": "escapes_directory", "args": [0, {"a": "b"}], "error": "TypeError: expected str, bytes or os.PathLike object, not int", "post": true}
+{"fn": "escapes_directory", "args": [["a", 1], null], "error": "TypeError: expected str, bytes or os.PathLike object, not list", "post": true}
+{"fn": "escapes_directory", "args": [{"a": "b"}, {"a": "b"}], "error": "TypeError: expected str, bytes or os.PathLike object, not dict", "post": true}
+{"fn": "escapes_directory", "args": [{"a": {"b": "c"}}, true], "error": "TypeError: expected str, bytes or os.PathLike object, not dict", "post": true}
+{"fn": "escapes_directory", "args": [true, "x"], "error": "TypeError: expected str, bytes or os.PathLike object, not bool", "post": true}
+{"fn": "escapes_directory", "args": [true, ["a", 1]], "error": "TypeError: expected str, bytes or os.PathLike object, not bool", "post": true}
+{"fn": "escapes_directory", "args": [{"a": "b"}, true], "error": "TypeError: expected str, bytes or os.PathLike object, not dict", "post": true}
+{"fn": "escapes_directory", "args": [{}, true], "error": "TypeError: expected str, bytes or os.PathLike object, not dict", "post": true}
+{"fn": "escapes_directory", "args": [[], {"a": {"b": "c"}}], "error": "TypeError: expected str, bytes or os.PathLike object, not list", "post": true}
+{"fn": "escapes_directory", "args": [null, {}], "error": "TypeError: expected str, bytes or os.PathLike object, not NoneType", "post": true}
+{"fn": "escapes_directory", "args": [null, {"a": "b"}], "error": "TypeError: expected str, bytes or os.PathLike object, not NoneType", "post": true}
+{"fn": "escapes_directory", "args": [{"a": {"b": "c"}}, {}], "error": "TypeError: expected str, bytes or os.PathLike object, not dict", "post": true}
+{"fn": "escapes_directory", "args": [{"a": "b"}, {}], "error": "TypeError: expected str, bytes or os.PathLike object, not dict", "post": true}
+{"fn": "escapes_directory", "args": [["a", 1], {}], "error": "TypeError: expected str, bytes or os.PathLike object, not list", "post": true}
+{"fn": "escapes_directory", "args": ["x", 0], "error": "TypeError: expected str, bytes or os.PathLike object, not int", "post": true}
+{"fn": "escapes_directory", "args": [0, ["a", 1]], "error": "TypeError: expected str, bytes or os.PathLike object, not int", "post": true}
+{"fn": "escapes_directory", "args": [{}, {}], "error": "TypeError: expected str, bytes or os.PathLike object, not dict", "post": true}
+{"fn": "escapes_directory", "args": [true, null], "error": "TypeError: expected str, bytes or os.PathLike object, not bool", "post": true}
+{"fn": "escapes_directory", "args": [{"a": {"b": "c"}}, "x"], "error": "TypeError: expected str, bytes or os.PathLike object, not dict", "post": true}
+{"fn": "escapes_directory", "args": [{"a": "b"}, 0], "error": "TypeError: expected str, bytes or os.PathLike object, not dict", "post": true}
+{"fn": "escapes_directory", "args": ["x", "x"], "ok": false, "post": true}
+{"fn": "escapes_directory", "args": [["a", 1], []], "error": "TypeError: expected str, bytes or os.PathLike object, not list", "post": true}
+{"fn": "escapes_directory", "args": [{"a": {"b": "c"}}, []], "error": "TypeError: expected str, bytes or os.PathLike object, not dict", "post": true}
+{"fn": "escapes_directory", "args": ["x", {"a": "b"}], "error": "TypeError: expected str, bytes or os.PathLike object, not dict", "post": true}
+{"fn": "escapes_directory", "args": ["x", {}], "error": "TypeError: expected str, bytes or os.PathLike object, not dict", "post": true}
+{"fn": "escapes_directory", "args": [["a", 1], true], "error": "TypeError: expected str, bytes or os.PathLike object, not list", "post": true}
+{"fn": "escapes_directory", "args": [{"a": "b"}, null], "error": "TypeError: expected str, bytes or os.PathLike object, not dict", "post": true}
+{"fn": "escapes_directory", "args": [0, {}], "error": "TypeError: expected str, bytes or os.PathLike object, not int", "post": true}
+{"fn": "escapes_directory", "args": [["a", 1], 0], "error": "TypeError: expected str, bytes or os.PathLike object, not list", "post": true}
+{"fn": "escapes_directory", "args": [[], ["a", 1]], "error": "TypeError: expected str, bytes or os.PathLike object, not list", "post": true}
+{"fn": "escapes_directory", "args": [["a", 1], "x"], "error": "TypeError: expected str, bytes or os.PathLike object, not list", "post": true}
+{"fn": "escapes_directory", "args": [0, null], "error": "TypeError: expected str, bytes or os.PathLike object, not int", "post": true}
+{"fn": "escapes_directory", "args": ["X", "x"], "ok": true, "post": true}
+{"fn": "escapes_directory", "args": [{}, {"a": {"b": "c"}}], "error": "TypeError: expected str, bytes or os.PathLike object, not dict", "post": true}
+{"fn": "escapes_directory", "args": [{}, []], "error": "TypeError: expected str, bytes or os.PathLike object, not dict", "post": true}
+{"fn": "escapes_directory", "args": [null, true], "error": "TypeError: expected str, bytes or os.PathLike object, not NoneType", "post": true}
+{"fn": "escapes_directory", "args": [null, {"a": {"b": "c"}}], "error": "TypeError: expected str, bytes or os.PathLike object, not NoneType", "post": true}
+{"fn": "escapes_directory", "args": [true, true], "error": "TypeError: expected str, bytes or os.PathLike object, not bool", "post": true}
+{"fn": "escapes_directory", "args": [["a", 1], {"a": "b"}], "error": "TypeError: expected str, bytes or os.PathLike object, not list", "post": true}
+{"fn": "escapes_directory", "args": [{}, null], "error": "TypeError: expected str, bytes or os.PathLike object, not dict", "post": true}
+{"fn": "escapes_directory", "args": ["x", true], "error": "TypeError: expected str, bytes or os.PathLike object, not bool", "post": true}
+{"fn": "escapes_directory", "args": [{"a": "b"}, "x"], "error": "TypeError: expected str, bytes or os.PathLike object, not dict", "post": true}
+{"fn": "escapes_directory", "args": [true, {"a": "b"}], "error": "TypeError: expected str, bytes or os.PathLike object, not bool", "post": true}
+{"fn": "escapes_directory", "args": [true, 0], "error": "TypeError: expected str, bytes or os.PathLike object, not bool", "post": true}
+{"fn": "escapes_directory", "args": [{"a": {"b": "c"}}, {"a": {"b": "c"}}], "error": "TypeError: expected str, bytes or os.PathLike object, not dict", "post": true}
+{"fn": "escapes_directory", "args": [[], "x"], "error": "TypeError: expected str, bytes or os.PathLike object, not list", "post": true}
+{"fn": "escapes_directory", "args": [{"a": "b"}, []], "error": "TypeError: expected str, bytes or os.PathLike object, not dict", "post": true}
+{"fn": "escapes_directory", "args": [0, 0], "error": "TypeError: expected str, bytes or os.PathLike object, not int", "post": true}
+{"fn": "escapes_directory", "args": [true, {"a": {"b": "c"}}], "error": "TypeError: expected str, bytes or os.PathLike object, not bool", "post": true}
+{"fn": "escapes_directory", "args": [{"a": "b"}, {"a": {"b": "c"}}], "error": "TypeError: expected str, bytes or os.PathLike object, not dict", "post": true}
+{"fn": "escapes_directory", "args": ["x", "X"], "ok": true, "post": true}
+{"fn": "quote_sh_list", "args": [[{"$path": "a/../b/./c.txt"}]], "ok": "a/../b/c.txt", "post": true}
+{"fn": "quote_sh_list", "args": [["日本語のテキストİstanbul"]], "ok": "'日本語のテキストİstanbul'", "post": true}
+{"fn": "quote_sh_list", "args": [["", "a:b:cHello World"]], "ok": "'' 'a:b:cHello World'", "post": true}
+{"fn": "quote_sh_list", "args": [[{"$path": "src/main.py"}]], "ok": "src/main.py", "post": true}
+{"fn": "quote_sh_list", "args": [[]], "ok": "", "post": true}
+{"fn": "quote_sh_list", "args": [true], "error": "TypeError: 'bool' object is not iterable", "post": true}
+{"fn": "quote_sh_list", "args": [[{"$path": "/"}, "ab"]], "ok": "/ ab", "post": true}
+{"fn": "quote_sh_list", "args": [["straße", {"$path": "notes.txt"}]], "ok": "'straße' notes.txt", "post": true}
+{"fn": "quote_sh_list", "args": [[{"$path": "a/../b/./c.txt"}, "", {"$path": "a/../b/./c.txt"}]], "ok": "a/../b/c.txt '' a/../b/c.txt", "post": true}
+{"fn": "quote_sh_list", "args": [[":", {"$path": "a/../b/./c.txt"}, "ünïcödé"]], "ok": ": a/../b/c.txt 'ünïcödé'", "post": true}
+{"fn": "quote_sh_list", "args": [["abc", "{name} has {count} items", "a..b"]], "ok": "abc '{name} has {count} items' a..b", "post": true}
+{"fn": "quote_sh_list", "args": [["ns:key.path"]], "ok": "ns:key.path", "post": true}
+{"fn": "quote_sh_list", "args": [[{"$path": ".hidden"}, "src/a/b.ts"]], "ok": ".hidden src/a/b.ts", "post": true}
+{"fn": "quote_sh_list", "args": [[{"$path": "dir/"}, {"$path": "a/../b/./c.txt"}]], "ok": "dir a/../b/c.txt", "post": true}
+{"fn": "quote_sh_list", "args": [["ns:key.path", {"$path": "/"}]], "ok": "ns:key.path /", "post": true}
+{"fn": "quote_sh_list", "args": [["{name} has {count} items", {"$path": "src/main.py"}]], "ok": "'{name} has {count} items' src/main.py", "post": true}
+{"fn": "quote_sh_list", "args": [["ΣΊΣΥΦΟΣ", "hello world"]], "ok": "'ΣΊΣΥΦΟΣ' 'hello world'", "post": true}
+{"fn": "quote_sh_list", "args": [[{"$path": "."}, "ns:key.path"]], "ok": ". ns:key.path", "post": true}
+{"fn": "quote_sh_list", "args": [[{"$path": "."}]], "ok": ".", "post": true}
+{"fn": "quote_sh_list", "args": [["a..bΣΊΣΥΦΟΣ", {"$path": "my docs/ünïcödé 文件.md"}, {"$path": "/"}]], "ok": "'a..bΣΊΣΥΦΟΣ' 'my docs/ünïcödé 文件.md' /", "post": true}
+{"fn": "quote_sh_list", "args": [[{"$path": "dir/"}, "ΣΊΣΥΦΟΣ", {"$path": "a/../b/./c.txt"}]], "ok": "dir 'ΣΊΣΥΦΟΣ' a/../b/c.txt", "post": true}
+{"fn": "quote_sh_list", "args": [[{"$path": "/"}, "é:", {"$path": "."}]], "ok": "/ 'é:' .", "post": true}
+{"fn": "quote_sh_list", "args": [null], "error": "TypeError: 'NoneType' object is not iterable", "post": true}
+{"fn": "quote_sh_list", "args": [[{"$path": ""}, "İstanbul"]], "ok": ". 'İstanbul'", "post": true}
+{"fn": "quote_sh_list", "args": [["ΣΊΣΥΦΟΣ"]], "ok": "'ΣΊΣΥΦΟΣ'", "post": true}
+{"fn": "quote_sh_list", "args": [[{"$path": "a/../b/./c.txt"}, "line1\nline2key_name-1"]], "ok": "a/../b/c.txt 'line1\nline2key_name-1'", "post": true}
+{"fn": "quote_sh_list", "args": [[{"$path": "my docs/ünïcödé 文件.md"}, {"$path": ".hidden"}, "line1\nline2"]], "ok": "'my docs/ünïcödé 文件.md' .hidden 'line1\nline2'", "post": true}
+{"fn": "quote_sh_list", "args": [["./x/**/*.json", "a.b.c", "日本語のテキスト"]], "ok": "'./x/**/*.json' a.b.c '日本語のテキスト'", "post": true}
+{"fn": "quote_sh_list", "args": [["hello world"]], "ok": "'hello world'", "post": true}
+{"fn": "quote_sh_list", "args": [["emoji 👍🏽 mix", {"$path": "."}]], "ok": "'emoji 👍🏽 mix' .", "post": true}
+{"fn": "quote_sh_list", "args": [["ab", {"$path": ".hidden"}]], "ok": "ab .hidden", "post": true}
+{"fn": "quote_sh_list", "args": [["a", "hello worldline1\nline2"]], "ok": "a 'hello worldline1\nline2'", "post": true}
+{"fn": "quote_sh_list", "args": [["emoji 👍🏽 mix", {"$path": ".hidden"}, "ünïcödé"]], "ok": "'emoji 👍🏽 mix' .hidden 'ünïcödé'", "post": true}
+{"fn": "quote_sh_list", "args": [0], "error": "TypeError: 'int' object is not iterable", "post": true}
+{"fn": "quote_sh_list", "args": [[{"$path": ""}, "tab\tseparated"]], "ok": ". 'tab\tseparated'", "post": true}
+{"fn": "quote_sh_list", "args": [{"a": "b"}], "ok": "a", "post": true}
+{"fn": "quote_sh_list", "args": [{"a": {"b": "c"}}], "ok": "a", "post": true}
+{"fn": "quote_sh_list", "args": [["a", 1]], "ok": "a 1", "post": true}
+{"fn": "quote_sh_list", "args": [["a😀b😀c", "src/a/b.ts"]], "ok": "'a😀b😀c' src/a/b.ts", "post": true}
+{"fn": "quote_sh_list", "args": [["  padded  "]], "ok": "'  padded  '", "post": true}
+{"fn": "quote_sh_list", "args": [["hello world", {"$path": "src/main.py"}]], "ok": "'hello world' src/main.py", "post": true}
+{"fn": "quote_sh_list", "args": [[{"$path": "notes.txt"}, {"$path": "/"}, "日本語のテキスト"]], "ok": "notes.txt / '日本語のテキスト'", "post": true}
+{"fn": "quote_sh_list", "args": [["hello"]], "ok": "hello", "post": true}
+{"fn": "quote_sh_list", "args": [{}], "ok": "", "post": true}
+{"fn": "quote_sh_list", "args": [[{"$path": "src/main.py"}, "tab\tseparated"]], "ok": "src/main.py 'tab\tseparated'", "post": true}
+{"fn": "quote_sh_list", "args": [["./x/**/*.json", "line1\nline2"]], "ok": "'./x/**/*.json' 'line1\nline2'", "post": true}
+{"fn": "quote_sh_list", "args": [[{"$path": ""}]], "ok": ".", "post": true}
+{"fn": "quote_sh_list", "args": [["Hello World", {"$path": "my docs/ünïcödé 文件.md"}]], "ok": "'Hello World' 'my docs/ünïcödé 文件.md'", "post": true}
+{"fn": "quote_sh_list", "args": [["a:b:c", "abünïcödé", {"$path": "notes.txt"}]], "ok": "a:b:c 'abünïcödé' notes.txt", "post": true}
+{"fn": "quote_sh_list", "args": [[{"$path": "dir/"}]], "ok": "dir", "post": true}
+{"fn": "quote_sh_list", "args": [["tab\tseparated"]], "ok": "'tab\tseparated'", "post": true}
+{"fn": "quote_sh_list", "args": [["ünïcödéa", "ünïcödéHello World"]], "ok": "'ünïcödéa' 'ünïcödéHello World'", "post": true}
+{"fn": "quote_sh_list", "args": [[{"$path": "/"}, {"$path": "notes.txt"}, ":"]], "ok": "/ notes.txt :", "post": true}
+{"fn": "quote_sh_list", "args": [["key_name-1", {"$path": "my docs/ünïcödé 文件.md"}, {"$path": "src/main.py"}]], "ok": "key_name-1 'my docs/ünïcödé 文件.md' src/main.py", "post": true}
+{"fn": "quote_sh_list", "args": [[{"$path": "dir/"}, "a:b:c", "a:b:c"]], "ok": "dir a:b:c a:b:c", "post": true}
+{"fn": "quote_sh_list", "args": [["./x/**/*.json", "a..b"]], "ok": "'./x/**/*.json' a..b", "post": true}
+{"fn": "quote_sh_list", "args": [["emoji 👍🏽 mixHello World"]], "ok": "'emoji 👍🏽 mixHello World'", "post": true}
+{"fn": "quote_sh_list", "args": ["x"], "ok": "x", "post": true}
+{"fn": "quote_sh_list", "args": [["ünïcödé"]], "ok": "'ünïcödé'", "post": true}
+{"fn": "quote_sh_list", "args": [[{"$path": "notes.txt"}, {"$path": "/tmp/report.tar.gz"}, {"$path": "a/../b/./c.txt"}]], "ok": "notes.txt /tmp/report.tar.gz a/../b/c.txt", "post": true}
+{"fn": "quote_sh_list", "args": [[{"$path": "src/main.py"}, {"$path": "."}, {"$path": "."}]], "ok": "src/main.py . .", "post": true}
+{"fn": "quote_sh_list", "args": [["key_name-1"]], "ok": "key_name-1", "post": true}
+{"fn": "quote_sh_list", "args": [[{"$path": "a/../b/./c.txt"}, {"$path": "a/../b/./c.txt"}, {"$path": "a/../b/./c.txt"}]], "ok": "a/../b/c.txt a/../b/c.txt a/../b/c.txt", "post": true}
+{"fn": "quote_sh_list", "args": [["a.b.c", {"$path": ".hidden"}, {"$path": "my docs/ünïcödé 文件.md"}]], "ok": "a.b.c .hidden 'my docs/ünïcödé 文件.md'", "post": true}
+{"fn": "quote_sh_list", "args": [["ababc", {"$path": "/tmp/report.tar.gz"}, {"$path": ".hidden"}]], "ok": "ababc /tmp/report.tar.gz .hidden", "post": true}
+{"fn": "quote_sh_list", "args": [[{"$path": "dir/"}, {"$path": "/tmp/report.tar.gz"}]], "ok": "dir /tmp/report.tar.gz", "post": true}
+{"fn": "quote_sh_list", "args": [[{"$path": "notes.txt"}, "😀", {"$path": "my docs/ünïcödé 文件.md"}]], "ok": "notes.txt '😀' 'my docs/ünïcödé 文件.md'", "post": true}
+{"fn": "quote_sh_list", "args": [["İstanbul"]], "ok": "'İstanbul'", "post": true}
+{"fn": "quote_sh_list", "args": [[{"$path": "a/../b/./c.txt"}, {"$path": "notes.txt"}]], "ok": "a/../b/c.txt notes.txt", "post": true}
+{"fn": "quote_sh_list", "args": [[{"$path": "/"}]], "ok": "/", "post": true}
+{"fn": "quote_sh_list", "args": [[{"$path": "."}, {"$path": "src/main.py"}, {"$path": "/tmp/report.tar.gz"}]], "ok": ". src/main.py /tmp/report.tar.gz", "post": true}
+{"fn": "quote_sh_list", "args": [["emoji 👍🏽 mix", "ünïcödé", "{name} has {count} itemshello"]], "ok": "'emoji 👍🏽 mix' 'ünïcödé' '{name} has {count} itemshello'", "post": true}
+{"fn": "quote_sh_list", "args": [["trailing.ab"]], "ok": "trailing.ab", "post": true}
+{"fn": "quote_sh_list", "args": [["ns:key.path", {"$path": "."}]], "ok": "ns:key.path .", "post": true}
+{"fn": "quote_sh_list", "args": [[{"$path": ""}, {"$path": "/tmp/report.tar.gz"}, "a..b"]], "ok": ". /tmp/report.tar.gz a..b", "post": true}
+{"fn": "quote_sh_list", "args": [["HELLO", "trailing.", {"$path": ""}]], "ok": "HELLO trailing. .", "post": true}
+{"fn": "quote_sh_list", "args": [[{"$path": "/tmp/report.tar.gz"}]], "ok": "/tmp/report.tar.gz", "post": true}
+{"fn": "quote_sh_list", "args": [[{"$path": "notes.txt"}, {"$path": "/tmp/report.tar.gz"}, "ns:key.path  padded  "]], "ok": "notes.txt /tmp/report.tar.gz 'ns:key.path  padded  '", "post": true}
+{"fn": "quote_sh_list", "args": [["abc"]], "ok": "abc", "post": true}
+{"fn": "quote_sh_list", "args": [["HELLO"]], "ok": "HELLO", "post": true}
+{"fn": "quote_sh_list", "args": [[{"$path": ""}, "a:b:c"]], "ok": ". a:b:c", "post": true}
+{"fn": "quote_sh_list", "args": [[{"$path": "."}, "Hello World:"]], "ok": ". 'Hello World:'", "post": true}
+{"fn": "quote_sh_list", "args": [[{"$path": "notes.txt"}, {"$path": "/tmp/report.tar.gz"}]], "ok": "notes.txt /tmp/report.tar.gz", "post": true}
+{"fn": "quote_sh_list", "args": [[{"$path": "a/../b/./c.txt"}, {"$path": "dir/"}]], "ok": "a/../b/c.txt dir", "post": true}
+{"fn": "quote_sh_list", "args": [[{"$path": "dir/"}, "HELLOemoji 👍🏽 mix", {"$path": "/tmp/report.tar.gz"}]], "ok": "dir 'HELLOemoji 👍🏽 mix' /tmp/report.tar.gz", "post": true}
+{"fn": "quote_sh_list", "args": [["hello", {"$path": ".hidden"}]], "ok": "hello .hidden", "post": true}
+{"fn": "quote_sh_list", "args": [["a"]], "ok": "a", "post": true}
+{"fn": "quote_sh_list", "args": [[{"$path": "/tmp/report.tar.gz"}, {"$path": "."}]], "ok": "/tmp/report.tar.gz .", "post": true}
+{"fn": "quote_sh_list", "args": [[{"$path": "notes.txt"}, "emoji 👍🏽 mix"]], "ok": "notes.txt 'emoji 👍🏽 mix'", "post": true}
+{"fn": "quote_sh_list", "args": [[{"$path": "dir/"}, ".leading", "İstanbulünïcödé"]], "ok": "dir .leading 'İstanbulünïcödé'", "post": true}
+{"fn": "quote_sh_list", "args": [[{"$path": "src/main.py"}, "src/a/b.ts"]], "ok": "src/main.py src/a/b.ts", "post": true}
+{"fn": "quote_sh_list", "args": [[{"$path": "."}, "ünïcödé", "abkey_name-1"]], "ok": ". 'ünïcödé' abkey_name-1", "post": true}
+{"fn": "quote_sh_list", "args": [["Hello World"]], "ok": "'Hello World'", "post": true}
+{"fn": "quote_sh_list", "args": [["./x/**/*.jsonline1\nline2", {"$path": "my docs/ünïcödé 文件.md"}, "ünïcödéemoji 👍🏽 mix"]], "ok": "'./x/**/*.jsonline1\nline2' 'my docs/ünïcödé 文件.md' 'ünïcödéemoji 👍🏽 mix'", "post": true}
+{"fn": "quote_sh_list", "args": [[{"$path": "notes.txt"}]], "ok": "notes.txt", "post": true}
+{"fn": "quote_sh_list", "args": [["{name} has {count} itemshello world", {"$path": "src/main.py"}, {"$path": "."}]], "ok": "'{name} has {count} itemshello world' src/main.py .", "post": true}
+{"fn": "quote_sh_list", "args": [["a.b.c", {"$path": "src/main.py"}]], "ok": "a.b.c src/main.py", "post": true}
+{"fn": "quote_sh_list", "args": [["src/a/b.ts", "./x/**/*.json", {"$path": ".hidden"}]], "ok": "src/a/b.ts './x/**/*.json' .hidden", "post": true}
+{"fn": "quote_sh_list", "args": [[{"$path": "my docs/ünïcödé 文件.md"}, "日本語のテキスト", "hello world"]], "ok": "'my docs/ünïcödé 文件.md' '日本語のテキスト' 'hello world'", "post": true}
+{"fn": "quote_sh_list", "args": [[{"$path": "/"}, "a..b"]], "ok": "/ a..b", "post": true}
+{"fn": "quote_sh_list", "args": [["a:b:c", {"$path": ""}, {"$path": ".hidden"}]], "ok": "a:b:c . .hidden", "post": true}
+{"fn": "quote_sh_list", "args": [["a", "Hello World", {"$path": "notes.txt"}]], "ok": "a 'Hello World' notes.txt", "post": true}
+{"fn": "quote_sh_list", "args": [[{"$path": "a/../b/./c.txt"}, {"$path": "my docs/ünïcödé 文件.md"}]], "ok": "a/../b/c.txt 'my docs/ünïcödé 文件.md'", "post": true}
+{"fn": "quote_sh_list", "args": [["{name} has {count} itemsa.b.c", {"$path": "notes.txt"}]], "ok": "'{name} has {count} itemsa.b.c' notes.txt", "post": true}
+{"fn": "quote_sh_list", "args": [["hello world", "abc", {"$path": "."}]], "ok": "'hello world' abc .", "post": true}
+{"fn": "quote_sh_list", "args": [["Hello World", {"$path": "/"}]], "ok": "'Hello World' /", "post": true}
+{"fn": "quote_sh_list", "args": [[{"$path": "my docs/ünïcödé 文件.md"}, {"$path": "a/../b/./c.txt"}, "ΣΊΣΥΦΟΣ"]], "ok": "'my docs/ünïcödé 文件.md' a/../b/c.txt 'ΣΊΣΥΦΟΣ'", "post": true}
+{"fn": "quote_sh_list", "args": [[{"$path": "src/main.py"}, "ΣΊΣΥΦΟΣ"]], "ok": "src/main.py 'ΣΊΣΥΦΟΣ'", "post": true}
+{"fn": "quote_sh_list", "args": [[{"$path": ""}, {"$path": ""}]], "ok": ". .", "post": true}
+{"fn": "quote_sh_list", "args": [[{"$path": ""}, "﻿bom", "emoji 👍🏽 mix"]], "ok": ". '﻿bom' 'emoji 👍🏽 mix'", "post": true}
+{"fn": "quote_sh_list", "args": [[{"$path": "notes.txt"}, "a"]], "ok": "notes.txt a", "post": true}
+{"fn": "quote_sh_list", "args": [[{"$path": ".hidden"}, "ünïcödéns:key.path"]], "ok": ".hidden 'ünïcödéns:key.path'", "post": true}
+{"fn": "quote_sh_list", "args": [["a:b:cΣΊΣΥΦΟΣ", "  padded  "]], "ok": "'a:b:cΣΊΣΥΦΟΣ' '  padded  '", "post": true}
+{"fn": "quote_sh_list", "args": [[{"$path": ".hidden"}, "ns:key.path"]], "ok": ".hidden ns:key.path", "post": true}
+{"fn": "quote_sh_list", "args": [["line1\nline2line1\nline2", "ab", {"$path": "my docs/ünïcödé 文件.md"}]], "ok": "'line1\nline2line1\nline2' ab 'my docs/ünïcödé 文件.md'", "post": true}
+{"fn": "quote_sh_list", "args": [[{"$path": ".hidden"}, "a.b.c"]], "ok": ".hidden a.b.c", "post": true}
+{"fn": "quote_sh_list", "args": [[":", {"$path": "my docs/ünïcödé 文件.md"}]], "ok": ": 'my docs/ünïcödé 文件.md'", "post": true}
+{"fn": "quote_sh_list", "args": [[{"$path": "/"}, {"$path": "/tmp/report.tar.gz"}, {"$path": "src/main.py"}]], "ok": "/ /tmp/report.tar.gz src/main.py", "post": true}
+{"fn": "quote_sh_list", "args": [["abc", "İstanbul.leading"]], "ok": "abc 'İstanbul.leading'", "post": true}
+{"fn": "quote_sh_list", "args": [["a", {"$path": "notes.txt"}, {"$path": "src/main.py"}]], "ok": "a notes.txt src/main.py", "post": true}
+{"fn": "quote_sh_list", "args": [["﻿bom", "😀"]], "ok": "'﻿bom' '😀'", "post": true}
+{"fn": "quote_sh_list", "args": [[".leading"]], "ok": ".leading", "post": true}
+{"fn": "quote_sh_list", "args": [[{"$path": "dir/"}, "./x/**/*.json", "tab\tseparated"]], "ok": "dir './x/**/*.json' 'tab\tseparated'", "post": true}
+{"fn": "quote_sh_list", "args": [["a", "{name} has {count} items", {"$path": "my docs/ünïcödé 文件.md"}]], "ok": "a '{name} has {count} items' 'my docs/ünïcödé 文件.md'", "post": true}
+{"fn": "quote_sh_list", "args": [["emoji 👍🏽 mix", "a:b:c", {"$path": "/tmp/report.tar.gz"}]], "ok": "'emoji 👍🏽 mix' a:b:c /tmp/report.tar.gz", "post": true}
+{"fn": "quote_sh_list", "args": [["Hello World", {"$path": "dir/"}, {"$path": "."}]], "ok": "'Hello World' dir .", "post": true}
+{"fn": "quote_sh_list", "args": [["emoji 👍🏽 mix", {"$path": "/tmp/report.tar.gz"}, ":"]], "ok": "'emoji 👍🏽 mix' /tmp/report.tar.gz :", "post": true}
+{"fn": "quote_sh_list", "args": [[".leading", "trailing."]], "ok": ".leading trailing.", "post": true}
+{"fn": "quote_sh_list", "args": [[{"$path": "a/../b/./c.txt"}, "a:b:c", "./x/**/*.json"]], "ok": "a/../b/c.txt a:b:c './x/**/*.json'", "post": true}
+{"fn": "quote_sh_list", "args": [[{"$path": "/"}, "a😀b😀c", {"$path": "notes.txt"}]], "ok": "/ 'a😀b😀c' notes.txt", "post": true}
+{"fn": "quote_sh_list", "args": [["  padded  ", {"$path": "."}, {"$path": "dir/"}]], "ok": "'  padded  ' . dir", "post": true}
+{"fn": "quote_sh_list", "args": [["./x/**/*.json  padded  "]], "ok": "'./x/**/*.json  padded  '", "post": true}
+{"fn": "quote_sh_list", "args": [[{"$path": "my docs/ünïcödé 文件.md"}]], "ok": "'my docs/ünïcödé 文件.md'", "post": true}
+{"fn": "quote_sh_list", "args": [[".leading", "straße  padded  ", "a😀b😀c"]], "ok": ".leading 'straße  padded  ' 'a😀b😀c'", "post": true}
+{"fn": "quote_sh_list", "args": [[{"$path": "/"}, "  padded  ", "helloemoji 👍🏽 mix"]], "ok": "/ '  padded  ' 'helloemoji 👍🏽 mix'", "post": true}
+{"fn": "quote_sh_list", "args": [["{name} has {count} items"]], "ok": "'{name} has {count} items'", "post": true}
+{"fn": "quote_sh_list", "args": [[{"$path": ".hidden"}]], "ok": ".hidden", "post": true}
+{"fn": "quote_sh_list", "args": [[":", "src/a/b.ts", {"$path": "dir/"}]], "ok": ": src/a/b.ts dir", "post": true}
+{"fn": "quote_sh_list", "args": [["{name} has {count} items{name} has {count} items", {"$path": "my docs/ünïcödé 文件.md"}, "a..b"]], "ok": "'{name} has {count} items{name} has {count} items' 'my docs/ünïcödé 文件.md' a..b", "post": true}
+{"fn": "quote_sh_list", "args": [[{"$path": ".hidden"}, "key_name-1"]], "ok": ".hidden key_name-1", "post": true}
+{"fn": "quote_sh_list", "args": [[{"$path": ""}, {"$path": ".hidden"}, "./x/**/*.jsonHello World"]], "ok": ". .hidden './x/**/*.jsonHello World'", "post": true}
+{"fn": "quote_sh_list", "args": [[{"$path": "a/../b/./c.txt"}, "absrc/a/b.ts"]], "ok": "a/../b/c.txt absrc/a/b.ts", "post": true}
+{"fn": "quote_sh_list", "args": [["straße", "hello"]], "ok": "'straße' hello", "post": true}
+{"fn": "quote_sh_list", "args": [[{"$path": "/tmp/report.tar.gz"}, "😀"]], "ok": "/tmp/report.tar.gz '😀'", "post": true}
+{"fn": "quote_sh_list", "args": [["hello", {"$path": "src/main.py"}, "a😀b😀c"]], "ok": "hello src/main.py 'a😀b😀c'", "post": true}
+{"fn": "quote_sh_list", "args": [[{"$path": "."}, "atab\tseparated"]], "ok": ". 'atab\tseparated'", "post": true}
+{"fn": "quote_sh_list", "args": [["HELLO", ".leading", {"$path": "src/main.py"}]], "ok": "HELLO .leading src/main.py", "post": true}
+{"fn": "quote_sh_list", "args": [[{"$path": "/tmp/report.tar.gz"}, {"$path": "my docs/ünïcödé 文件.md"}, {"$path": "src/main.py"}]], "ok": "/tmp/report.tar.gz 'my docs/ünïcödé 文件.md' src/main.py", "post": true}
+{"fn": "quote_sh_list", "args": [[{"$path": ".hidden"}, "  padded  ", "Hello World😀"]], "ok": ".hidden '  padded  ' 'Hello World😀'", "post": true}
+{"fn": "quote_sh_list", "args": [[{"$path": "/tmp/report.tar.gz"}, {"$path": "src/main.py"}]], "ok": "/tmp/report.tar.gz src/main.py", "post": true}
+{"fn": "quote_sh_list", "args": [[":", "Hello World"]], "ok": ": 'Hello World'", "post": true}
+{"fn": "quote_sh_list", "args": [[{"$path": "dir/"}, "a:b:c", "İstanbul"]], "ok": "dir a:b:c 'İstanbul'", "post": true}
+{"fn": "quote_sh_list", "args": [["a.b.c", {"$path": "/"}, {"$path": ".hidden"}]], "ok": "a.b.c / .hidden", "post": true}
+{"fn": "quote_sh_list", "args": [["hello world", "ns:key.path", {"$path": "."}]], "ok": "'hello world' ns:key.path .", "post": true}
+{"fn": "quote_sh_list", "args": [["hello world", {"$path": "/"}, {"$path": ""}]], "ok": "'hello world' / .", "post": true}
+{"fn": "quote_sh_list", "args": [[{"$path": "."}, {"$path": "src/main.py"}, ".leading  padded  "]], "ok": ". src/main.py '.leading  padded  '", "post": true}
+{"fn": "quote_sh_list", "args": [[{"$path": "my docs/ünïcödé 文件.md"}, "  padded  "]], "ok": "'my docs/ünïcödé 文件.md' '  padded  '", "post": true}
+{"fn": "quote_sh_list", "args": [[{"$path": "a/../b/./c.txt"}, "日本語のテキスト", {"$path": ""}]], "ok": "a/../b/c.txt '日本語のテキスト' .", "post": true}
+{"fn": "quote_sh_list", "args": [[{"$path": "dir/"}, "tab\tseparated", {"$path": "."}]], "ok": "dir 'tab\tseparated' .", "post": true}
+{"fn": "quote_sh_list", "args": [["ünïcödé", "line1\nline2"]], "ok": "'ünïcödé' 'line1\nline2'", "post": true}
+{"fn": "quote_sh_list", "args": [["日本語のテキスト", ":"]], "ok": "'日本語のテキスト' :", "post": true}
+{"fn": "quote_sh_list", "args": [["line1\nline2"]], "ok": "'line1\nline2'", "post": true}
+{"fn": "quote_sh_list", "args": [[{"$path": "."}, {"$path": "dir/"}]], "ok": ". dir", "post": true}
+{"fn": "quote_sh_list", "args": [[{"$path": ""}, {"$path": "/"}]], "ok": ". /", "post": true}
+{"fn": "quote_sh_list", "args": [[{"$path": "a/../b/./c.txt"}, {"$path": "."}, {"$path": ""}]], "ok": "a/../b/c.txt . .", "post": true}
+{"fn": "quote_sh_list", "args": [["line1\nline2", {"$path": "/tmp/report.tar.gz"}, {"$path": "notes.txt"}]], "ok": "'line1\nline2' /tmp/report.tar.gz notes.txt", "post": true}
+{"fn": "quote_sh_list", "args": [["日本語のテキスト./x/**/*.json"]], "ok": "'日本語のテキスト./x/**/*.json'", "post": true}
+{"fn": "quote_sh_list", "args": [["﻿bom", {"$path": "notes.txt"}]], "ok": "'﻿bom' notes.txt", "post": true}
+{"fn": "quote_sh_list", "args": [["ΣΊΣΥΦΟΣ😀"]], "ok": "'ΣΊΣΥΦΟΣ😀'", "post": true}
+{"fn": "quote_sh_list", "args": [["ns:key.path", "İstanbul", "a"]], "ok": "ns:key.path 'İstanbul' a", "post": true}
+{"fn": "quote_sh_list", "args": [[{"$path": "/tmp/report.tar.gz"}, {"$path": ".hidden"}]], "ok": "/tmp/report.tar.gz .hidden", "post": true}
+{"fn": "quote_sh_list", "args": [[{"$path": "dir/"}, {"$path": ""}]], "ok": "dir .", "post": true}
+{"fn": "quote_sh_list", "args": [["a..bsrc/a/b.ts", "ünïcödé"]], "ok": "a..bsrc/a/b.ts 'ünïcödé'", "post": true}
+{"fn": "quote_sh_list", "args": [[{"$path": "/"}, "HELLO"]], "ok": "/ HELLO", "post": true}
+{"fn": "quote_sh_list", "args": [[{"$path": "my docs/ünïcödé 文件.md"}, {"$path": "/tmp/report.tar.gz"}]], "ok": "'my docs/ünïcödé 文件.md' /tmp/report.tar.gz", "post": true}
+{"fn": "quote_sh_list", "args": [[{"$path": "src/main.py"}, "ünïcödétab\tseparated"]], "ok": "src/main.py 'ünïcödétab\tseparated'", "post": true}
+{"fn": "quote_sh_list", "args": [["İstanbula"]], "ok": "'İstanbula'", "post": true}
+{"fn": "quote_sh_list", "args": [["İstanbul", {"$path": ".hidden"}, "😀"]], "ok": "'İstanbul' .hidden '😀'", "post": true}
+{"fn": "quote_sh_list", "args": [[{"$path": "my docs/ünïcödé 文件.md"}, "a.b.c", "trailing.tab\tseparated"]], "ok": "'my docs/ünïcödé 文件.md' a.b.c 'trailing.tab\tseparated'", "post": true}
+{"fn": "quote_sh_list", "args": [[{"$path": "."}, "trailing."]], "ok": ". trailing.", "post": true}
+{"fn": "quote_sh_list", "args": [["HELLO", {"$path": "/tmp/report.tar.gz"}, {"$path": "my docs/ünïcödé 文件.md"}]], "ok": "HELLO /tmp/report.tar.gz 'my docs/ünïcödé 文件.md'", "post": true}
+{"fn": "quote_sh_list", "args": [[{"$path": "src/main.py"}, "hello", "tab\tseparated"]], "ok": "src/main.py hello 'tab\tseparated'", "post": true}
+{"fn": "quote_sh_list", "args": [["ΣΊΣΥΦΟΣünïcödé"]], "ok": "'ΣΊΣΥΦΟΣünïcödé'", "post": true}
+{"fn": "quote_sh_list", "args": [["HELLO", {"$path": "/"}, {"$path": ""}]], "ok": "HELLO / .", "post": true}
+{"fn": "quote_sh_list", "args": [["./x/**/*.json"]], "ok": "'./x/**/*.json'", "post": true}
+{"fn": "quote_sh_list", "args": [["emoji 👍🏽 mix", {"$path": "my docs/ünïcödé 文件.md"}]], "ok": "'emoji 👍🏽 mix' 'my docs/ünïcödé 文件.md'", "post": true}
+{"fn": "quote_sh_list", "args": [["日本語のテキストhello world", {"$path": "/tmp/report.tar.gz"}]], "ok": "'日本語のテキストhello world' /tmp/report.tar.gz", "post": true}
+{"fn": "quote_sh_list", "args": [["ns:key.path", "{name} has {count} items", {"$path": ""}]], "ok": "ns:key.path '{name} has {count} items' .", "post": true}
+{"fn": "quote_sh_list", "args": [["a😀b😀chello", "trailing."]], "ok": "'a😀b😀chello' trailing.", "post": true}
+{"fn": "quote_sh_list", "args": [[{"$path": "notes.txt"}, {"$path": "/tmp/report.tar.gz"}, {"$path": "/"}]], "ok": "notes.txt /tmp/report.tar.gz /", "post": true}
+{"fn": "quote_sh_list", "args": [[":", "line1\nline2"]], "ok": ": 'line1\nline2'", "post": true}
+{"fn": "quote_sh_list", "args": [["ünïcödé", {"$path": "src/main.py"}, "  padded  ./x/**/*.json"]], "ok": "'ünïcödé' src/main.py '  padded  ./x/**/*.json'", "post": true}
+{"fn": "quote_sh_list", "args": [[{"$path": "a/../b/./c.txt"}, "Hello World"]], "ok": "a/../b/c.txt 'Hello World'", "post": true}
+{"fn": "quote_sh_list", "args": [["{name} has {count} items", "  padded  ", {"$path": "a/../b/./c.txt"}]], "ok": "'{name} has {count} items' '  padded  ' a/../b/c.txt", "post": true}
+{"fn": "quote_sh_list", "args": [["﻿bom", {"$path": "/tmp/report.tar.gz"}]], "ok": "'﻿bom' /tmp/report.tar.gz", "post": true}
+{"fn": "quote_sh_list", "args": [["emoji 👍🏽 mix"]], "ok": "'emoji 👍🏽 mix'", "post": true}
+{"fn": "quote_sh_list", "args": [["trailing.", {"$path": ""}, "./x/**/*.jsonHELLO"]], "ok": "trailing. . './x/**/*.jsonHELLO'", "post": true}
+{"fn": "quote_sh_list", "args": [["a.b.c"]], "ok": "a.b.c", "post": true}
+{"fn": "quote_sh_list", "args": [["é"]], "ok": "'é'", "post": true}
+{"fn": "quote_sh_list", "args": [[{"$path": "src/main.py"}, "é"]], "ok": "src/main.py 'é'", "post": true}
+{"fn": "wrap", "args": ["hello world", " w"], "ok": [" whello world"], "post": true}
+{"fn": "wrap", "args": ["ΣΊΣΥΦΟΣab", "ΣΥΦΟΣab"], "ok": ["ΣΥΦΟΣabΣΊΣΥΦΟΣab"], "post": true}
+{"fn": "wrap", "args": ["ns:key.pathtab\tseparated", "a..bns:key.path"], "ok": ["a..bns:key.pathns:key.pathtab  separated"], "post": true}
+{"fn": "wrap", "args": ["😀", "a.b.c"], "ok": ["a.b.c😀"], "post": true}
+{"fn": "wrap", "args": ["hello", "line1\nline2Hello World"], "ok": ["line1\nline2Hello Worldhello"], "post": true}
+{"fn": "wrap", "args": ["Hello World", "LD"], "ok": ["LDHello World"], "post": true}
+{"fn": "wrap", "args": ["a", "ns:key.path"], "ok": ["ns:key.patha"], "post": true}
+{"fn": "wrap", "args": ["src/a/b.ts", "./x/**/*.json"], "ok": ["./x/**/*.jsonsrc/a/b.ts"], "post": true}
+{"fn": "wrap", "args": ["{name} has {count} items", "Hello World﻿bom"], "ok": ["Hello World﻿bom{name} has {count} items"], "post": true}
+{"fn": "wrap", "args": ["  padded  trailing.", "emoji 👍🏽 mix"], "ok": ["emoji 👍🏽 mix  padded  trailing."], "post": true}
+{"fn": "wrap", "args": [".leading", "日本語のテキストé"], "ok": ["日本語のテキストé.leading"], "post": true}
+{"fn": "wrap", "args": ["ünïcödé", "dé"], "ok": ["déünïcödé"], "post": true}
+{"fn": "wrap", "args": ["ab", "abc"], "ok": ["abcab"], "post": true}
+{"fn": "wrap", "args": ["tab\tseparated", "a..b"], "ok": ["a..btab     separated"], "post": true}
+{"fn": "wrap", "args": ["ΣΊΣΥΦΟΣ", "a.b.c"], "ok": ["a.b.cΣΊΣΥΦΟΣ"], "post": true}
+{"fn": "wrap", "args": ["trailing.", "日本語のテキスト"], "ok": ["日本語のテキストtrailing."], "post": true}
+{"fn": "wrap", "args": ["﻿bom", "a.b.c:"], "ok": ["a.b.c:﻿bom"], "post": true}
+{"fn": "wrap", "args": [":a", "a"], "ok": ["a:a"], "post": true}
+{"fn": "wrap", "args": ["  padded  ", "HELLOtab\tseparated"], "ok": ["HELLOtab\tseparated  padded"], "post": true}
+{"fn": "wrap", "args": ["é", "tab\tseparated"], "ok": ["tab\tseparatedé"], "post": true}
+{"fn": "wrap", "args": ["A", "ab"], "ok": ["abA"], "post": true}
+{"fn": "wrap", "args": ["a..b", "hello"], "ok": ["helloa..b"], "post": true}
+{"fn": "wrap", "args": ["line1\nline2{name} has {count} items", "Hello World"], "ok": ["Hello Worldline1 line2{name} has {count} items"], "post": true}
+{"fn": "wrap", "args": ["hello", "﻿bomtrailing."], "ok": ["﻿bomtrailing.hello"], "post": true}
+{"fn": "wrap", "args": ["raßeünïcö", "straßeünïcödé"], "ok": ["straßeünïcödéraßeünïcö"], "post": true}
+{"fn": "wrap", "args": ["ünïcödé", "ΣΊΣΥΦΟΣabc"], "ok": ["ΣΊΣΥΦΟΣabcünïcödé"], "post": true}
+{"fn": "wrap", "args": ["a😀b😀c  padded  ", "{name} has {count} items"], "ok": ["{name} has {count} itemsa😀b😀c  padded"], "post": true}
+{"fn": "wrap", "args": ["Hello World", "H"], "ok": ["HHello World"], "post": true}
+{"fn": "wrap", "args": ["src/a/b.ts", "ns:key.path"], "ok": ["ns:key.pathsrc/a/b.ts"], "post": true}
+{"fn": "wrap", "args": ["{name} has {count} items", "ΣΊΣΥΦΟΣ"], "ok": ["ΣΊΣΥΦΟΣ{name} has {count} items"], "post": true}
+{"fn": "wrap", "args": ["a😀b😀c", "{name} has {count} items"], "ok": ["{name} has {count} itemsa😀b😀c"], "post": true}
+{"fn": "wrap", "args": ["a.b.c", ":"], "ok": [":a.b.c"], "post": true}
+{"fn": "wrap", "args": ["😀c", "a😀b😀c"], "ok": ["a😀b😀c😀c"], "post": true}
+{"fn": "wrap", "args": ["ünïcödé", "a..b"], "ok": ["a..bünïcödé"], "post": true}
+{"fn": "wrap", "args": ["a.b.c", "é"], "ok": ["éa.b.c"], "post": true}
+{"fn": "wrap", "args": ["./x/**/*.json./x/**/*.json", "json./x/**"], "ok": ["json./x/**./x/**/*.json./x/**/*.json"], "post": true}
+{"fn": "wrap", "args": ["emoji 👍🏽 mix", "  padded  "], "ok": ["  padded  emoji 👍🏽 mix"], "post": true}
+{"fn": "wrap", "args": ["e", "tab\tseparated"], "ok": ["tab\tseparatede"], "post": true}
+{"fn": "wrap", "args": ["src/a/b.ts", "a:b:c"], "ok": ["a:b:csrc/a/b.ts"], "post": true}
+{"fn": "wrap", "args": ["a.b.ctrailing.", "in"], "ok": ["ina.b.ctrailing."], "post": true}
+{"fn": "wrap", "args": ["日本語のテキスト", "日本語のテキスト"], "ok": ["日本語のテキスト日本語のテキスト"], "post": true}
+{"fn": "wrap", "args": ["﻿bomünïcödé", "a😀b😀ctrailing."], "ok": ["a😀b😀ctrailing.﻿bomünïcödé"], "post": true}
+{"fn": "wrap", "args": ["hello./x/**/*.json", "tab\tseparated"], "ok": ["tab\tseparatedhello./x/**/*.json"], "post": true}
+{"fn": "wrap", "args": ["é", "﻿bom"], "ok": ["﻿bomé"], "post": true}
+{"fn": "wrap", "args": ["HELLO.leading", "日本語のテキスト"], "ok": ["日本語のテキストHELLO.leading"], "post": true}
+{"fn": "wrap", "args": ["i", ".leading"], "ok": [".leadingi"], "post": true}
+{"fn": "wrap", "args": ["HELLO", "HELLO"], "ok": ["HELLOHELLO"], "post": true}
+{"fn": "wrap", "args": ["src/a/b.ts", "  padded  "], "ok": ["  padded  src/a/b.ts"], "post": true}
+{"fn": "wrap", "args": ["  padded  ", "tab\tseparated"], "ok": ["tab\tseparated  padded"], "post": true}
+{"fn": "wrap", "args": ["a", "Hello World"], "ok": ["Hello Worlda"], "post": true}
+{"fn": "wrap", "args": ["İstanbul", "a😀b😀c﻿bom"], "ok": ["a😀b😀c﻿bomİstanbul"], "post": true}
+{"fn": "wrap", "args": ["abHELLO", "trailing."], "ok": ["trailing.abHELLO"], "post": true}
+{"fn": "wrap", "args": ["{name} has {count} itemshello world", "HAS {COUNT} IT"], "ok": ["HAS {COUNT} IT{name} has {count} itemshello world"], "post": true}
+{"fn": "wrap", "args": ["İstanbul", "tab\tseparated"], "ok": ["tab\tseparatedİstanbul"], "post": true}
+{"fn": "wrap", "args": ["  padded  ", "ünïcödé"], "ok": ["ünïcödé  padded"], "post": true}
+{"fn": "wrap", "args": ["ΣΊΣΥΦΟΣ", "HELLO"], "ok": ["HELLOΣΊΣΥΦΟΣ"], "post": true}
+{"fn": "wrap", "args": ["trailing.", "emoji 👍🏽 mixünïcödé"], "ok": ["emoji 👍🏽 mixünïcödétrailing."], "post": true}
+{"fn": "wrap", "args": ["emoji 👍🏽 mixns:key.path", "﻿bom"], "ok": ["﻿bomemoji 👍🏽 mixns:key.path"], "post": true}
+{"fn": "wrap", "args": ["ns:key.pathkey_name-1", ":"], "ok": [":ns:key.pathkey_name-1"], "post": true}
+{"fn": "wrap", "args": [".", "a..b"], "ok": ["a..b."], "post": true}
+{"fn": "wrap", "args": ["﻿bom", "BO"], "ok": ["BO﻿bom"], "post": true}
+{"fn": "wrap", "args": [":", "src/a/b.ts"], "ok": ["src/a/b.ts:"], "post": true}
+{"fn": "wrap", "args": ["ünïcödé", "ab"], "ok": ["abünïcödé"], "post": true}
+{"fn": "wrap", "args": ["./x/**/*.json", "line1\nline2"], "ok": ["line1\nline2./x/**/*.json"], "post": true}
+{"fn": "wrap", "args": ["a.b.c", "{name} has {count} items"], "ok": ["{name} has {count} itemsa.b.c"], "post": true}
+{"fn": "wrap", "args": [".", "a.b.c"], "ok": ["a.b.c."], "post": true}
+{"fn": "wrap", "args": [":", "ΣΊΣΥΦΟΣ"], "ok": ["ΣΊΣΥΦΟΣ:"], "post": true}
+{"fn": "wrap", "args": ["./x/**/*.json", "hello world"], "ok": ["hello world./x/**/*.json"], "post": true}
+{"fn": "wrap", "args": ["İstanbulünïcödé", "hello world"], "ok": ["hello worldİstanbulünïcödé"], "post": true}
+{"fn": "wrap", "args": ["İstanbula.b.c", "ünïcödésrc/a/b.ts"], "ok": ["ünïcödésrc/a/b.tsİstanbula.b.c"], "post": true}
+{"fn": "wrap", "args": ["Hello World", "İstanbul"], "ok": ["İstanbulHello World"], "post": true}
+{"fn": "wrap", "args": ["a😀b😀c", ".leadingİstanbul"], "ok": [".leadingİstanbula😀b😀c"], "post": true}
+{"fn": "wrap", "args": ["﻿bom", "{name} has {count} items"], "ok": ["{name} has {count} items﻿bom"], "post": true}
+{"fn": "wrap", "args": ["  padded  a.b.c", "tab\tseparated"], "ok": ["tab\tseparated  padded  a.b.c"], "post": true}
+{"fn": "wrap", "args": ["abca😀b😀c", "ünïcödé"], "ok": ["ünïcödéabca😀b😀c"], "post": true}
+{"fn": "wrap", "args": ["straße", "ab"], "ok": ["abstraße"], "post": true}
+{"fn": "wrap", "args": ["a日本語のテキスト", "a:b:c"], "ok": ["a:b:ca日本語のテキスト"], "post": true}
+{"fn": "wrap", "args": ["  padded  ", "a.b.cemoji 👍🏽 mix"], "ok": ["a.b.cemoji 👍🏽 mix  padded"], "post": true}
+{"fn": "wrap", "args": ["😀", "日本語のテキストHELLO"], "ok": ["日本語のテキストHELLO😀"], "post": true}
+{"fn": "wrap", "args": ["", "a..b"], "ok": [], "post": true}
+{"fn": "wrap", "args": ["a😀b😀c.leading", "{name} has {count} items"], "ok": ["{name} has {count} itemsa😀b😀c.leading"], "post": true}
+{"fn": "wrap", "args": [":", ".leading"], "ok": [".leading:"], "post": true}
+{"fn": "wrap", "args": ["﻿bom", "  padded  "], "ok": ["  padded  ﻿bom"], "post": true}
+{"fn": "wrap", "args": ["trailing.", "Hello World"], "ok": ["Hello Worldtrailing."], "post": true}
+{"fn": "wrap", "args": ["﻿bom", "İstanbul"], "ok": ["İstanbul﻿bom"], "post": true}
+{"fn": "wrap", "args": ["tab\tseparated", "abc"], "ok": ["abctab     separated"], "post": true}
+{"fn": "wrap", "args": ["hello", "İstanbul"], "ok": ["İstanbulhello"], "post": true}
+{"fn": "wrap", "args": ["tab\tseparated", "emoji 👍🏽 mix"], "ok": ["emoji 👍🏽 mixtab     separated"], "post": true}
+{"fn": "wrap", "args": ["ab", "HELLO"], "ok": ["HELLOab"], "post": true}
+{"fn": "wrap", "args": ["key_name-1", "😀"], "ok": ["😀key_name-1"], "post": true}
+{"fn": "wrap", "args": ["./x/**/*.json", ""], "ok": ["./x/**/*.json"], "post": true}
+{"fn": "wrap", "args": ["key_name-1", "me"], "ok": ["mekey_name-1"], "post": true}
+{"fn": "wrap", "args": ["  padded  ./x/**/*.json", ":"], "ok": [":  padded  ./x/**/*.json"], "post": true}
+{"fn": "wrap", "args": ["emoji 👍🏽 mix", "ns:key.path"], "ok": ["ns:key.pathemoji 👍🏽 mix"], "post": true}
+{"fn": "wrap", "args": [" ", "  padded  "], "ok": [], "post": true}
+{"fn": "wrap", "args": ["rc/a/b", "src/a/b.ts"], "ok": ["src/a/b.tsrc/a/b"], "post": true}
+{"fn": "wrap", "args": ["key_name-1", ":"], "ok": [":key_name-1"], "post": true}
+{"fn": "wrap", "args": ["a:b:c", "src/a/b.ts./x/**/*.json"], "ok": ["src/a/b.ts./x/**/*.jsona:b:c"], "post": true}
+{"fn": "wrap", "args": ["HELLO日本語のテキスト", "hello日本語のテキスト"], "ok": ["hello日本語のテキストHELLO日本語のテキスト"], "post": true}
+{"fn": "wrap", "args": ["HELLO", "HE"], "ok": ["HEHELLO"], "post": true}
+{"fn": "wrap", "args": ["a..b", "B"], "ok": ["Ba..b"], "post": true}
+{"fn": "wrap", "args": ["日本語のテキスト", "Hello World"], "ok": ["Hello World日本語のテキスト"], "post": true}
+{"fn": "wrap", "args": ["日本語のテキスト", "😀"], "ok": ["😀日本語のテキスト"], "post": true}
+{"fn": "wrap", "args": ["ス", "日本語のテキスト"], "ok": ["日本語のテキストス"], "post": true}
+{"fn": "wrap", "args": ["é", "a😀b😀ctab\tseparated"], "ok": ["a😀b😀ctab\tseparatedé"], "post": true}
+{"fn": "wrap", "args": ["..B", "a..b"], "ok": ["a..b..B"], "post": true}
+{"fn": "wrap", "args": ["key_name-1", "a..b"], "ok": ["a..bkey_name-1"], "post": true}
+{"fn": "wrap", "args": ["Hello World", "a"], "ok": ["aHello World"], "post": true}
+{"fn": "wrap", "args": ["tab\tseparated", "ns:key.path"], "ok": ["ns:key.pathtab     separated"], "post": true}
+{"fn": "wrap", "args": ["日本語のテキスト", "語の"], "ok": ["語の日本語のテキスト"], "post": true}
+{"fn": "wrap", "args": ["a", ""], "ok": ["a"], "post": true}
+{"fn": "wrap", "args": ["a😀b😀c😀", "a😀b😀c😀"], "ok": ["a😀b😀c😀a😀b😀c😀"], "post": true}
+{"fn": "wrap", "args": ["Hello World", "a.b.c"], "ok": ["a.b.cHello World"], "post": true}
+{"fn": "wrap", "args": ["ΣΊΣΥΦΟΣ", "./x/**/*.json"], "ok": ["./x/**/*.jsonΣΊΣΥΦΟΣ"], "post": true}
+{"fn": "wrap", "args": ["😀", "😀"], "ok": ["😀😀"], "post": true}
+{"fn": "wrap", "args": ["hello", "İstanbulkey_name-1"], "ok": ["İstanbulkey_name-1hello"], "post": true}
+{"fn": "wrap", "args": ["abc", "﻿bomHELLO"], "ok": ["﻿bomHELLOabc"], "post": true}
+{"fn": "wrap", "args": ["  padded  ", "ADDED "], "ok": ["ADDED   padded"], "post": true}
+{"fn": "wrap", "args": ["a:b:ca:b:c", "ns:key.path"], "ok": ["ns:key.patha:b:ca:b:c"], "post": true}
+{"fn": "wrap", "args": ["cödé", "ünïcödé"], "ok": ["ünïcödécödé"], "post": true}
+{"fn": "wrap", "args": ["a", "a"], "ok": ["aa"], "post": true}
+{"fn": "wrap", "args": ["{name} has {count} items", ""], "ok": ["{name} has {count} items"], "post": true}
+{"fn": "wrap", "args": ["ab\tsepara", "tab\tseparated"], "ok": ["tab\tseparatedab      separa"], "post": true}
+{"fn": "wrap", "args": ["  padded  ", "a..bline1\nline2"], "ok": ["a..bline1\nline2  padded"], "post": true}
+{"fn": "wrap", "args": ["  padded  ", " "], "ok": ["   padded"], "post": true}
+{"fn": "wrap", "args": ["ab:", "{name} has {count} items"], "ok": ["{name} has {count} itemsab:"], "post": true}
+{"fn": "wrap", "args": ["src/a/b.tsé", "﻿bom"], "ok": ["﻿bomsrc/a/b.tsé"], "post": true}
+{"fn": "wrap", "args": ["İstanbu", "İstanbul"], "ok": ["İstanbulİstanbu"], "post": true}
+{"fn": "wrap", "args": ["tab\tseparated", "{name} has {count} items日本語のテキスト"], "ok": ["{name} has {count} items日本語のテキストtab     separated"], "post": true}
+{"fn": "wrap", "args": ["hello world", "key_name-1"], "ok": ["key_name-1hello world"], "post": true}
+{"fn": "wrap", "args": ["  padded  ", ""], "ok": ["  padded"], "post": true}
+{"fn": "wrap", "args": ["Φ", "ΣΊΣΥΦΟΣ"], "ok": ["ΣΊΣΥΦΟΣΦ"], "post": true}
+{"fn": "wrap", "args": ["a😀b", "line1\nline2a😀b😀c"], "ok": ["line1\nline2a😀b😀ca😀b"], "post": true}
+{"fn": "wrap", "args": ["HELLO", "LLO"], "ok": ["LLOHELLO"], "post": true}
+{"fn": "wrap", "args": ["straße", "ΣΊΣΥΦΟΣ"], "ok": ["ΣΊΣΥΦΟΣstraße"], "post": true}
+{"fn": "wrap", "args": ["trailing.", "src/a/b.ts"], "ok": ["src/a/b.tstrailing."], "post": true}
+{"fn": "wrap", "args": ["ünïcödé", "abtab\tseparated"], "ok": ["abtab\tseparatedünïcödé"], "post": true}
+{"fn": "wrap", "args": ["trailing.", "{name} has {count} items"], "ok": ["{name} has {count} itemstrailing."], "post": true}
+{"fn": "wrap", "args": ["  padded  é", "😀"], "ok": ["😀  padded  é"], "post": true}
+{"fn": "wrap", "args": ["ab", "a.b.c"], "ok": ["a.b.cab"], "post": true}
+{"fn": "wrap", "args": ["b", "ab"], "ok": ["abb"], "post": true}
+{"fn": "wrap", "args": ["  padded  ", "a"], "ok": ["a  padded"], "post": true}
+{"fn": "wrap", "args": ["line1\nline2", "Hello World"], "ok": ["Hello Worldline1 line2"], "post": true}
+{"fn": "wrap", "args": ["ΣΊΣΥΦΟΣa..b", "src/a/b.ts"], "ok": ["src/a/b.tsΣΊΣΥΦΟΣa..b"], "post": true}
+{"fn": "wrap", "args": ["のテキ", "日本語のテキスト"], "ok": ["日本語のテキストのテキ"], "post": true}
+{"fn": "wrap", "args": ["trailing.", ".leading"], "ok": [".leadingtrailing."], "post": true}
+{"fn": "wrap", "args": ["straße", "{name} has {count} items./x/**/*.json"], "ok": ["{name} has {count} items./x/**/*.jsonstraße"], "post": true}
+{"fn": "wrap", "args": ["line1\nline2", "trailing."], "ok": ["trailing.line1 line2"], "post": true}
+{"fn": "wrap", "args": ["日本語のテキスト", "ab"], "ok": ["ab日本語のテキスト"], "post": true}
+{"fn": "wrap", "args": ["key_name-1", "hello world"], "ok": ["hello worldkey_name-1"], "post": true}
+{"fn": "wrap", "args": ["th", "ns:key.path"], "ok": ["ns:key.pathth"], "post": true}
+{"fn": "wrap", "args": ["abc", "straße"], "ok": ["straßeabc"], "post": true}
+{"fn": "wrap", "args": ["a..b", ""], "ok": ["a..b"], "post": true}
+{"fn": "wrap", "args": ["{name} has {count} itemsa😀b😀c", "abc"], "ok": ["abc{name} has {count} itemsa😀b😀c"], "post": true}
+{"fn": "wrap", "args": ["hello", "a😀b😀c"], "ok": ["a😀b😀chello"], "post": true}
+{"fn": "wrap", "args": ["src/a/b.ts", "hello worldstraße"], "ok": ["hello worldstraßesrc/a/b.ts"], "post": true}
+{"fn": "wrap", "args": ["  padded  ", "key_name-1"], "ok": ["key_name-1  padded"], "post": true}
+{"fn": "wrap", "args": ["本語のテキス", "日本語のテキスト"], "ok": ["日本語のテキスト本語のテキス"], "post": true}
+{"fn": "wrap", "args": ["key_name-1", "HELLO"], "ok": ["HELLOkey_name-1"], "post": true}
+{"fn": "wrap", "args": ["abc", "ünïcödé"], "ok": ["ünïcödéabc"], "post": true}
+{"fn": "wrap", "args": ["", "ns:key.path"], "ok": [], "post": true}
+{"fn": "wrap", "args": ["hello", "src/a/b.ts"], "ok": ["src/a/b.tshello"], "post": true}
+{"fn": "wrap", "args": ["abc", "İstanbul./x/**/*.json"], "ok": ["İstanbul./x/**/*.jsonabc"], "post": true}
+{"fn": "wrap", "args": ["Hello World", "src/a/b.ts"], "ok": ["src/a/b.tsHello World"], "post": true}
+{"fn": "wrap", "args": ["a😀b😀c", "HELLO"], "ok": ["HELLOa😀b😀c"], "post": true}
+{"fn": "wrap", "args": ["ΣΊΣΥΦΟΣ", "日本語のテキスト"], "ok": ["日本語のテキストΣΊΣΥΦΟΣ"], "post": true}
+{"fn": "wrap", "args": ["﻿bomline1\nline2", "ünïcödéHello World"], "ok": ["ünïcödéHello World﻿bomline1 line2"], "post": true}
+{"fn": "wrap", "args": ["tab\tseparated", "a:b:c"], "ok": ["a:b:ctab     separated"], "post": true}
+{"fn": "wrap", "args": ["  padded  ", "ns:key.path"], "ok": ["ns:key.path  padded"], "post": true}
+{"fn": "wrap", "args": ["emoji 👍🏽 mix", "😀"], "ok": ["😀emoji 👍🏽 mix"], "post": true}
+{"fn": "wrap", "args": ["", "a😀b😀c"], "ok": [], "post": true}
+{"fn": "wrap", "args": ["a", "A"], "ok": ["Aa"], "post": true}
+{"fn": "wrap", "args": ["src/a/b.ts", "trailing."], "ok": ["trailing.src/a/b.ts"], "post": true}
+{"fn": "wrap", "args": ["m", "ünïcödé﻿bom"], "ok": ["ünïcödé﻿bomm"], "post": true}
+{"fn": "wrap", "args": ["{name} has {count} items", "İstanbul😀"], "ok": ["İstanbul😀{name} has {count} items"], "post": true}
+{"fn": "wrap", "args": ["﻿bom", "hello world"], "ok": ["hello world﻿bom"], "post": true}
+{"fn": "wrap", "args": ["é", "ünïcödé"], "ok": ["ünïcödéé"], "post": true}
+{"fn": "wrap", "args": [".leadingünïcödé", ".leading"], "ok": [".leading.leadingünïcödé"], "post": true}
+{"fn": "wrap", "args": ["ünïcödé", "tab\tseparated"], "ok": ["tab\tseparatedünïcödé"], "post": true}
+{"fn": "wrap", "args": ["日本語のテキスト  padded  ", ".leading"], "ok": [".leading日本語のテキスト  padded"], "post": true}
+{"fn": "wrap", "args": ["./x/**/*.json", "İstanbul"], "ok": ["İstanbul./x/**/*.json"], "post": true}
+{"fn": "wrap", "args": ["abca.b.c", "emoji 👍🏽 mix"], "ok": ["emoji 👍🏽 mixabca.b.c"], "post": true}
+{"fn": "wrap", "args": ["ünïcödé", "ünïcö"], "ok": ["ünïcöünïcödé"], "post": true}
+{"fn": "wrap", "args": ["a😀b😀c", "﻿bomkey_name-1"], "ok": ["﻿bomkey_name-1a😀b😀c"], "post": true}
+{"fn": "wrap", "args": ["straße﻿bom", "key_name-1"], "ok": ["key_name-1straße﻿bom"], "post": true}
+{"fn": "wrap", "args": ["ns:key.pathab", "s:key.patha"], "ok": ["s:key.pathans:key.pathab"], "post": true}
+{"fn": "wrap", "args": ["helloHELLO", "é"], "ok": ["éhelloHELLO"], "post": true}
+{"fn": "wrap", "args": ["a..ba😀b😀c", "ab"], "ok": ["aba..ba😀b😀c"], "post": true}
+{"fn": "wrap", "args": ["key_name-1", "abc"], "ok": ["abckey_name-1"], "post": true}
+{"fn": "wrap", "args": ["  padded  ", "line1\nline2trailing."], "ok": ["line1\nline2trailing.  padded"], "post": true}
+{"fn": "wrap", "args": [":", "﻿bom"], "ok": ["﻿bom:"], "post": true}
+{"fn": "wrap", "args": ["a..b", "  padded  "], "ok": ["  padded  a..b"], "post": true}
+{"fn": "wrap", "args": ["ト", "日本語のテキスト"], "ok": ["日本語のテキストト"], "post": true}
+{"fn": "wrap", "args": ["", "a..ba😀b😀c"], "ok": [], "post": true}
+{"fn": "wrap", "args": ["line1\nline2", "Hello World:"], "ok": ["Hello World:line1 line2"], "post": true}
+{"fn": "wrap", "args": ["HELLO", "  padded  日本語のテキスト"], "ok": ["  padded  日本語のテキストHELLO"], "post": true}
+{"fn": "wrap", "args": ["a..b日本語のテキスト", "a.b.c"], "ok": ["a.b.ca..b日本語のテキスト"], "post": true}
+{"fn": "wrap", "args": ["ünïcödé", "tab\tseparatedİstanbul"], "ok": ["tab\tseparatedİstanbulünïcödé"], "post": true}
+{"fn": "wrap", "args": [".leading", "  padded  "], "ok": ["  padded  .leading"], "post": true}
+{"fn": "wrap", "args": ["straße", "./x/**/*.json"], "ok": ["./x/**/*.jsonstraße"], "post": true}
+{"fn": "wrap", "args": ["héllo wörld", " w"], "ok": [" whéllo wörld"], "post": true}
+{"fn": "wrap", "args": ["👍🏽 thumbs", " w"], "ok": [" w👍🏽 thumbs"], "post": true}
+{"fn": "wrap", "args": ["日本語", " w"], "ok": [" w日本語"], "post": true}
+{"fn": "wrap", "args": ["", " w"], "ok": [], "post": true}
+{"fn": "wrap", "args": ["é", " w"], "ok": [" wé"], "post": true}
+{"fn": "wrap", "args": ["İstanbul", " w"], "ok": [" wİstanbul"], "post": true}
+{"fn": "wrap", "args": ["straße", " w"], "ok": [" wstraße"], "post": true}
+{"fn": "wrap", "args": ["ılık ırmak", " w"], "ok": [" wılık ırmak"], "post": true}
+{"fn": "wrap", "args": ["👨‍👩‍👧 family", " w"], "ok": [" w👨‍👩‍👧 family"], "post": true}
+{"fn": "wrap", "args": ["a b", " w"], "ok": [" wa b"], "post": true}
+{"fn": "wrap", "args": ["ΣΊΣΥΦΟΣ", " w"], "ok": [" wΣΊΣΥΦΟΣ"], "post": true}
+{"fn": "wrap", "args": ["a😀b", " w"], "ok": [" wa😀b"], "post": true}
+{"fn": "wrap", "args": ["﻿bom", " w"], "ok": [" w﻿bom"], "post": true}
+{"fn": "wrap", "args": ["a²b x½ y①", " w"], "ok": [" wa²b x½ y①"], "post": true}
+{"fn": "wrap", "args": ["aⅠb Ⅻ", " w"], "ok": [" waⅠb Ⅻ"], "post": true}
+{"fn": "wrap", "args": ["a𐐀b 𝐀bc", " w"], "ok": [" wa𐐀b 𝐀bc"], "post": true}
+{"fn": "wrap", "args": ["कि ٣٤", " w"], "ok": [" wकि ٣٤"], "post": true}
+{"fn": "wrap", "args": ["hello world", "héllo wörld"], "ok": ["héllo wörldhello world"], "post": true}
+{"fn": "wrap", "args": ["hello world", "👍🏽 thumbs"], "ok": ["👍🏽 thumbshello world"], "post": true}
+{"fn": "wrap", "args": ["hello world", "日本語"], "ok": ["日本語hello world"], "post": true}
+{"fn": "wrap", "args": ["hello world", ""], "ok": ["hello world"], "post": true}
+{"fn": "wrap", "args": ["hello world", "é"], "ok": ["éhello world"], "post": true}
+{"fn": "wrap", "args": ["hello world", "İstanbul"], "ok": ["İstanbulhello world"], "post": true}
+{"fn": "wrap", "args": ["hello world", "straße"], "ok": ["straßehello world"], "post": true}
+{"fn": "wrap", "args": ["hello world", "ılık ırmak"], "ok": ["ılık ırmakhello world"], "post": true}
+{"fn": "wrap", "args": ["hello world", "👨‍👩‍👧 family"], "ok": ["👨‍👩‍👧 familyhello world"], "post": true}
+{"fn": "wrap", "args": ["hello world", "a b"], "ok": ["a bhello world"], "post": true}
+{"fn": "wrap", "args": ["hello world", "ΣΊΣΥΦΟΣ"], "ok": ["ΣΊΣΥΦΟΣhello world"], "post": true}
+{"fn": "wrap", "args": ["hello world", "a😀b"], "ok": ["a😀bhello world"], "post": true}
+{"fn": "wrap", "args": ["hello world", "﻿bom"], "ok": ["﻿bomhello world"], "post": true}
+{"fn": "wrap", "args": ["hello world", "a²b x½ y①"], "ok": ["a²b x½ y①hello world"], "post": true}
+{"fn": "wrap", "args": ["hello world", "aⅠb Ⅻ"], "ok": ["aⅠb Ⅻhello world"], "post": true}
+{"fn": "wrap", "args": ["hello world", "a𐐀b 𝐀bc"], "ok": ["a𐐀b 𝐀bchello world"], "post": true}
+{"fn": "wrap", "args": ["hello world", "कि ٣٤"], "ok": ["कि ٣٤hello world"], "post": true}
+{"fn": "west_dir", "args": [], "error": "WestNotFound: Could not find a west workspace in this or any parent directory", "post": true}
+{"fn": "west_dir", "args": [{}], "error": "WestNotFound: Could not find a west workspace in this or any parent directory", "post": true}
+{"fn": "west_dir", "args": [null], "error": "WestNotFound: Could not find a west workspace in this or any parent directory", "post": true}
+{"fn": "west_dir", "args": [true], "error": "TypeError: expected str, bytes or os.PathLike object, not bool", "post": true}
+{"fn": "west_dir", "args": [0], "error": "WestNotFound: Could not find a west workspace in this or any parent directory", "post": true}
+{"fn": "west_dir", "args": [{"a": "b"}], "error": "TypeError: expected str, bytes or os.PathLike object, not dict", "post": true}
+{"fn": "west_dir", "args": [{"$undefined": true}], "error": "WestNotFound: Could not find a west workspace in this or any parent directory", "post": true}
+{"fn": "west_dir", "args": [[]], "error": "WestNotFound: Could not find a west workspace in this or any parent directory", "post": true}
+{"fn": "west_dir", "args": [["a", 1]], "error": "TypeError: expected str, bytes or os.PathLike object, not list", "post": true}
+{"fn": "west_dir", "args": [{"a": {"b": "c"}}], "error": "TypeError: expected str, bytes or os.PathLike object, not dict", "post": true}
+{"fn": "west_dir", "args": ["x"], "error": "WestNotFound: Could not find a west workspace in this or any parent directory", "post": true}
+{"fn": "expand_path", "args": [{}], "error": "TypeError: expected str, bytes or os.PathLike object, not dict", "post": true}
+{"fn": "expand_path", "args": [["a", 1]], "error": "TypeError: expected str, bytes or os.PathLike object, not list", "post": true}
+{"fn": "expand_path", "args": [0], "error": "TypeError: expected str, bytes or os.PathLike object, not int", "post": true}
+{"fn": "expand_path", "args": [null], "error": "TypeError: expected str, bytes or os.PathLike object, not NoneType", "post": true}
+{"fn": "expand_path", "args": [true], "error": "TypeError: expected str, bytes or os.PathLike object, not bool", "post": true}
+{"fn": "expand_path", "args": [{"a": "b"}], "error": "TypeError: expected str, bytes or os.PathLike object, not dict", "post": true}
+{"fn": "expand_path", "args": ["x"], "ok": {"$path": "x"}, "post": true}
+{"fn": "expand_path", "args": [{"a": {"b": "c"}}], "error": "TypeError: expected str, bytes or os.PathLike object, not dict", "post": true}
+{"fn": "expand_path", "args": [[]], "error": "TypeError: expected str, bytes or os.PathLike object, not list", "post": true}
+{"fn": "escapes_directory", "args": ["/tmp/a/b", "/tmp/a"], "ok": false, "post": true}
+{"fn": "escapes_directory", "args": ["/tmp/a/../c", "/tmp/a"], "ok": true, "post": true}
+{"fn": "escapes_directory", "args": ["/tmp/a", "/tmp/a"], "ok": false, "post": true}
+{"fn": "escapes_directory", "args": ["foo/bar", "foo"], "ok": false, "post": true}
+{"fn": "escapes_directory", "args": ["foo/../bar", "foo"], "ok": true, "post": true}
+{"fn": "quote_sh_list", "args": [["git", "status", "--porcelain"]], "ok": "git status --porcelain", "post": true}
+{"fn": "quote_sh_list", "args": [["echo", "hello world", "", "it's", "a$b", "foo/bar-1_2.txt"]], "ok": "echo 'hello world' '' 'it'\"'\"'s' 'a$b' foo/bar-1_2.txt", "post": true}
+{"fn": "quote_sh_list", "args": [[]], "ok": "", "post": true}
+{"fn": "wrap", "args": ["hello world this is a long line that should wrap around seventy characters neatly when indented", "  "], "ok": ["  hello world this is a long line that should wrap around seventy", "  characters neatly when indented"], "post": true}
+{"fn": "wrap", "args": ["short", ">> "], "ok": [">> short"], "post": true}
+{"fn": "wrap", "args": ["", "  "], "ok": [], "post": true}
+{"fn": "west_dir", "args": ["/tmp"], "error": "WestNotFound: Could not find a west workspace in this or any parent directory", "post": true}
+{"fn": "west_dir", "args": ["/workspaces/applications"], "ok": "/workspaces/applications/.west", "post": true}
+{"fn": "expand_path", "args": ["~/foo/bar"], "ok": {"$path": "/root/foo/bar"}, "post": true}
+{"fn": "expand_path", "args": ["/tmp/test"], "ok": {"$path": "/tmp/test"}, "post": true}
+{"fn": "expand_path", "args": ["relative/path"], "ok": {"$path": "relative/path"}, "post": true}

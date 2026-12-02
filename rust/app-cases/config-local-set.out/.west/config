@@ -1,0 +1,6 @@
+[manifest]
+path = app
+
+[color]
+ui = false
+
