@@ -2926,3 +2926,25 @@ class _PatchedConfiguration(Configuration):
         if option in self.__patch_dict:
             return self.__patch_dict[option]
         return super().get(option, default, configfile)
+# >>> rust-anything: validate-rs is on. `rust-anything disable ../../rust/validate-rs` removes this block.
+def _rust_anything_validate_rs():
+    import importlib, os, sys
+    mode = os.environ.get("RUST_ANYTHING_MODE")
+    if mode == "old" or os.environ.get("RUST_ANYTHING_UNIT_VALIDATE") == "original":
+        return
+    at = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../rust/validate-rs/python"))
+    sys.path.insert(0, at)
+    try:
+        native = importlib.import_module("validate_rs")
+    except ImportError:
+        if mode == "new":
+            raise
+        return
+    finally:
+        sys.path.remove(at)
+    globals().update({name: getattr(native, name) for name in ["validate"]})
+
+
+_rust_anything_validate_rs()
+del _rust_anything_validate_rs
+# <<< rust-anything: validate-rs

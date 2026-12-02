@@ -1,0 +1,14 @@
+{
+  "unit": "src/west/manifest.py",
+  "files": 1,
+  "fingerprint": "9193aeef944a8c0b",
+  "loosened": {
+    "float_tolerance": null,
+    "ignore_key_order": false
+  },
+  "cases": 72,
+  "cases_hash": "8f79151ddb35f276",
+  "generated": 72,
+  "dropped": 0,
+  "inapplicable": 0
+}

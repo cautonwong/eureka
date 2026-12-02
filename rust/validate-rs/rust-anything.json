@@ -1,0 +1,106 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../..",
+  "unit": "src/west/manifest.py",
+  "language": "python",
+  "kind": "pyo3",
+  "crate_name": "validate-rs",
+  "exports": [
+    {
+      "name": "validate",
+      "file": "src/west/manifest.py",
+      "line": 576,
+      "params": [
+        {
+          "name": "data",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "Record<string, unknown>",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "mutates": [
+        "data"
+      ]
+    }
+  ],
+  "classes": [],
+  "js_only": [
+    {
+      "name": "manifest_path",
+      "file": "src/west/manifest.py",
+      "line": 548,
+      "reason": "reads the environment (`Path.cwd`): the recording would hold this machine's value"
+    },
+    {
+      "name": "is_group",
+      "file": "src/west/manifest.py",
+      "line": 657,
+      "reason": "not hot in the profiled run; `go` ports one function"
+    },
+    {
+      "name": "PFR",
+      "file": "src/west/manifest.py",
+      "line": 99,
+      "reason": "class: not hot in the profiled run; `go` ports one function"
+    },
+    {
+      "name": "ProjectFilterElt",
+      "file": "src/west/manifest.py",
+      "line": 110,
+      "reason": "class: not hot in the profiled run; `go` ports one function"
+    },
+    {
+      "name": "Submodule",
+      "file": "src/west/manifest.py",
+      "line": 186,
+      "reason": "class: not hot in the profiled run; `go` ports one function"
+    },
+    {
+      "name": "MalformedManifest",
+      "file": "src/west/manifest.py",
+      "line": 698,
+      "reason": "class: not hot in the profiled run; `go` ports one function"
+    },
+    {
+      "name": "ManifestImportFailed",
+      "file": "src/west/manifest.py",
+      "line": 702,
+      "reason": "class: not hot in the profiled run; `go` ports one function"
+    },
+    {
+      "name": "ManifestVersionError",
+      "file": "src/west/manifest.py",
+      "line": 729,
+      "reason": "class: not hot in the profiled run; `go` ports one function"
+    },
+    {
+      "name": "ImportFlag",
+      "file": "src/west/manifest.py",
+      "line": 755,
+      "reason": "class: not hot in the profiled run; `go` ports one function"
+    },
+    {
+      "name": "Project",
+      "file": "src/west/manifest.py",
+      "line": 810,
+      "reason": "class: not hot in the profiled run; `go` ports one function"
+    },
+    {
+      "name": "ManifestProject",
+      "file": "src/west/manifest.py",
+      "line": 1186,
+      "reason": "class: not hot in the profiled run; `go` ports one function"
+    },
+    {
+      "name": "Manifest",
+      "file": "src/west/manifest.py",
+      "line": 1287,
+      "reason": "class: not hot in the profiled run; `go` ports one function"
+    }
+  ]
+}
