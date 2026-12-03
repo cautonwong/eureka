@@ -51,3 +51,14 @@ Status: accepted (2026-12-02) — supersedes ADR-002
 Context: `rust-anything app lift` enforces `no original`, which forbids a lifted pure-Rust binary from spawning `python3`, `sh`, or dynamic non-literal executables.
 Decision: Keep 100% pure-Rust `west-commands.yml` discovery and `--help` listing, but do not spawn `python3` from the standalone pure-Rust binary (print a clear error pointing to the extension `.py` file if invoked). For `west forall -c`, perform pure-Rust `$WEST_PROJECT_*` expansion and support built-in (`echo`, `pwd`) and `git` commands without spawning `sh`. For `west grep`, match explicit literal tools (`git`, `rg`, `grep`).
 Consequences: The lifted `west` binary has zero dependency on Python or `sh` and passes `rust-anything app lift` cleanly with all checks green.
+
+## ADR-008: Python Bridge for Extension Commands and Platform-Correct Runtime Behavior
+Status: accepted (2026-12-03) — supersedes ADR-002 and ADR-007
+Context: west's contract includes executing Python extension commands discovered from `west-commands.yml` (Zephyr's `build`, `flash`, `debug`). A pure-Rust binary cannot load those classes, and refusing them broke parity with west 1.5.99. Windows also exposed two defects: `WEST_CONFIG_*` path lists split on `:`, which breaks drive letters, and the tests used `/dev/null`, which is relative on Windows.
+Decision:
+- Run discovered extension commands through the original west package: `python -m west.app.main <command> ...` with `PYTHONPATH=<repo>/src`. Built-in commands stay in Rust.
+- Run `west forall -c` through the platform shell: `cmd /C` on Windows, `sh -c` elsewhere.
+- In `split_env_paths`, split on `;` on Windows and `:` elsewhere.
+- Default system config path is `%PROGRAMDATA%\west\config` on Windows and `/etc/westconfig` elsewhere.
+- Tests use isolated temporary config files, not `/dev/null`.
+Consequences: Extension commands match Python west behavior and require a Python interpreter. Built-ins keep no Python dependency. The test suite runs on Windows and Linux.

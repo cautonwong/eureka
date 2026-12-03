@@ -132,7 +132,8 @@ pub struct Configuration {
 
 fn split_env_paths(val: &str, topdir: Option<&Path>) -> Result<Vec<PathBuf>, String> {
     let mut out = Vec::new();
-    for raw in val.split(':') {
+    let sep = if cfg!(windows) { ';' } else { ':' };
+    for raw in val.split(sep) {
         let p = PathBuf::from(raw);
         if p.is_absolute() {
             out.push(p);
@@ -148,7 +149,14 @@ fn split_env_paths(val: &str, topdir: Option<&Path>) -> Result<Vec<PathBuf>, Str
 }
 
 fn default_system_paths() -> Vec<PathBuf> {
-    vec![PathBuf::from("/etc/westconfig")]
+    if cfg!(windows) {
+        let base = env::var_os("PROGRAMDATA")
+            .map(PathBuf::from)
+            .unwrap_or_else(|| PathBuf::from("C:\\ProgramData"));
+        vec![base.join("west").join("config")]
+    } else {
+        vec![PathBuf::from("/etc/westconfig")]
+    }
 }
 
 fn default_global_paths() -> Vec<PathBuf> {

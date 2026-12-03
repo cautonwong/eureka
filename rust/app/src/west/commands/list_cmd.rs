@@ -4,7 +4,7 @@ use crate::cli::west::commands::WestContext;
 use crate::cli::west::help;
 use crate::cli::west::manifest::{ImportFlag, Manifest, Project};
 
-const DEFAULT_LIST_FORMAT: &str = "{name:12} {path:28} {sha:40} {url}";
+const DEFAULT_LIST_FORMAT: &str = "{name:12} {path:28} {revision:40} {url}";
 
 pub fn run(ctx: &WestContext, args: &[String]) -> ExitCode {
     if args.iter().any(|a| a == "-h" || a == "--help") {
@@ -18,6 +18,7 @@ pub fn run(ctx: &WestContext, args: &[String]) -> ExitCode {
     };
 
     let mut all = false;
+    let mut inactive = false;
     let mut format = DEFAULT_LIST_FORMAT.to_string();
     let mut manifest_path_from_yaml = false;
     let mut proj_names: Vec<String> = Vec::new();
@@ -26,6 +27,7 @@ pub fn run(ctx: &WestContext, args: &[String]) -> ExitCode {
     while i < args.len() {
         match args[i].as_str() {
             "-a" | "--all" => all = true,
+            "-i" | "--inactive" => inactive = true,
             "--manifest-path-from-yaml" => manifest_path_from_yaml = true,
             "-f" | "--format" => {
                 if i + 1 >= args.len() {
@@ -44,6 +46,12 @@ pub fn run(ctx: &WestContext, args: &[String]) -> ExitCode {
             other => proj_names.push(other.to_string()),
         }
         i += 1;
+    }
+
+    if inactive && !proj_names.is_empty() {
+        ctx.log
+            .err("-i cannot be combined with an explicit project list", true);
+        return ExitCode::from(1);
     }
 
     let manifest = match Manifest::from_topdir(topdir, &ctx.config, ImportFlag::Default) {
@@ -66,7 +74,8 @@ pub fn run(ctx: &WestContext, args: &[String]) -> ExitCode {
     };
 
     for p in projects {
-        if !all && proj_names.is_empty() && !manifest.is_active(p) {
+        let include = manifest.is_active(p) != inactive;
+        if !(all || !proj_names.is_empty() || include) {
             continue;
         }
         match render_format(&format, p, &manifest, manifest_path_from_yaml) {
@@ -118,15 +127,12 @@ fn field_value(
             .unwrap_or_else(|| "None".to_string()),
         "groups" => p.groups.join(","),
         "description" => p.description.clone().unwrap_or_default(),
-        "sha" => {
-            if p.is_manifest_project {
-                "HEAD".to_string()
-            } else if p.is_cloned() {
-                p.sha("HEAD").unwrap_or_else(|_| p.revision.clone())
-            } else {
-                p.revision.clone()
-            }
-        }
+        "sha" => p.sha("HEAD").map_err(|_| {
+            format!(
+                "cannot get sha for uncloned project {}; run \"west update {}\" and retry",
+                p.name, p.name
+            )
+        })?,
         "manifest_path" => manifest
             .path
             .as_ref()
@@ -173,7 +179,7 @@ fn format_with_spec(val: &str, spec: &str) -> String {
     }
 }
 
-fn render_format(
+pub(crate) fn render_format(
     fmt: &str,
     p: &Project,
     manifest: &Manifest,

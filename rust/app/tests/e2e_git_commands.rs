@@ -47,12 +47,18 @@ fn init_git_repo(dir: &Path, files: &[(&str, &str)]) -> String {
     String::from_utf8_lossy(&out.stdout).trim().to_string()
 }
 
+fn config_file(name: &str) -> String {
+    let path = std::env::temp_dir().join(name);
+    std::fs::write(&path, "").ok();
+    path.to_string_lossy().into_owned()
+}
+
 fn run_west(cwd: &Path, args: &[&str]) -> Output {
     Command::new(west_bin())
         .args(args)
         .current_dir(cwd)
-        .env("WEST_CONFIG_GLOBAL", "/dev/null")
-        .env("WEST_CONFIG_SYSTEM", "/dev/null")
+        .env("WEST_CONFIG_GLOBAL", config_file("west-e2e-global.ini"))
+        .env("WEST_CONFIG_SYSTEM", config_file("west-e2e-system.ini"))
         .env("NO_COLOR", "1")
         .output()
         .expect("west failed to spawn")
@@ -119,7 +125,7 @@ fn full_git_workspace_lifecycle() {
     assert!(top_out.status.success());
     assert_eq!(
         String::from_utf8_lossy(&top_out.stdout).trim(),
-        ws.to_string_lossy()
+        ws.to_string_lossy().replace('\\', "/")
     );
 
     // 4. `west update` — clones mod_mid AND transitively imports & clones mod_leaf!
@@ -172,13 +178,15 @@ fn full_git_workspace_lifecycle() {
 
     let cmp_out = run_west(&ws, &["compare", "mod_leaf"]);
     assert!(cmp_out.status.success());
-    assert!(String::from_utf8_lossy(&cmp_out.stdout).contains("uncommitted changes"));
+    assert!(String::from_utf8_lossy(&cmp_out.stdout).contains("leaf.c"));
 
     // 9. `west forall -c "echo $WEST_PROJECT_NAME:$WEST_PROJECT_PATH"`
-    let forall_out = run_west(
-        &ws,
-        &["forall", "-c", "echo $WEST_PROJECT_NAME:$WEST_PROJECT_PATH"],
-    );
+    let forall_cmd = if cfg!(windows) {
+        "echo %WEST_PROJECT_NAME%:%WEST_PROJECT_PATH%"
+    } else {
+        "echo $WEST_PROJECT_NAME:$WEST_PROJECT_PATH"
+    };
+    let forall_out = run_west(&ws, &["forall", "-c", forall_cmd]);
     assert!(forall_out.status.success());
     let fa_txt = String::from_utf8_lossy(&forall_out.stdout);
     assert!(fa_txt.contains("mod_mid:modules/mid"));

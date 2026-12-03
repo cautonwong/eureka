@@ -7,12 +7,16 @@
     "diff",
     "forall",
     "grep",
+    "help",
+    "init",
     "list",
     "ls-mod",
     "manifest",
+    "selfupdate",
     "status",
     "topdir",
-    "update"
+    "update",
+    "west"
   ],
   "units": [
     {

@@ -210,6 +210,14 @@ pub struct Manifest {
     pub self_path_from_yaml: Option<String>,
 }
 
+fn native_path(p: PathBuf) -> PathBuf {
+    if cfg!(windows) {
+        PathBuf::from(p.to_string_lossy().replace('/', "\\"))
+    } else {
+        p
+    }
+}
+
 pub fn is_group(raw: &str) -> bool {
     if raw.is_empty() {
         return false;
@@ -496,7 +504,7 @@ impl Manifest {
             .map(String::from)
             .or_else(|| self_path_from_yaml.clone())
             .unwrap_or_else(|| "manifest".to_string());
-        let mp_abspath = topdir.map(|td| td.join(&mp_path));
+        let mp_abspath = topdir.map(|td| native_path(td.join(&mp_path)));
         let mp_west_commands =
             parse_west_commands_val(self_obj.and_then(|s| s.get("west-commands")));
         let mp_userdata = self_obj.and_then(|s| s.get("userdata")).cloned();
@@ -652,11 +660,14 @@ impl Manifest {
         Ok(out)
     }
 
-    pub fn as_dict(&self, freeze: bool) -> Result<Value, String> {
+    pub fn as_dict(&self, freeze: bool, active_only: bool) -> Result<Value, String> {
         let mut mf = Map::new();
         mf.insert("version".into(), Value::String(SCHEMA_VERSION.to_string()));
         let mut proj_list = Vec::new();
         for p in self.projects.iter().skip(1) {
+            if active_only && !self.is_active(p) {
+                continue;
+            }
             let frozen_sha = if freeze {
                 Some(
                     p.sha("HEAD")
@@ -897,7 +908,7 @@ fn load_manifest_obj(
             };
 
             let abspath = if let Some(ref td) = ctx.topdir {
-                let ap = td.join(&rel_path_buf);
+                let ap = native_path(td.join(&rel_path_buf));
                 let escapes = util_rs::port::escapes_directory(
                     Value::String(ap.to_string_lossy().into_owned()),
                     Value::String(td.to_string_lossy().into_owned()),

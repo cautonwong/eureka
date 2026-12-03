@@ -2,6 +2,8 @@
 
 2 of 5 units have a Rust port; no original changed since it was recorded.
 
+> This file counts rust-anything unit crates only. The lifted command layer is `rust/app/src/west/`. See `MAP.md` for the whole-app state.
+
 ## Ports
 
 | Unit | Crate | In Rust | Kept in the original | Cases | Last diff | Original | Last change |

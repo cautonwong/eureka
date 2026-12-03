@@ -1,4 +1,6 @@
+use std::env;
 use std::fs;
+use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
 use crate::cli::west::commands::WestContext;
@@ -20,6 +22,8 @@ pub fn run(ctx: &WestContext, args: &[String]) -> ExitCode {
     let mut freeze = false;
     let mut validate = false;
     let mut path = false;
+    let mut untracked = false;
+    let mut active_only = false;
     let mut out_file: Option<String> = None;
 
     let mut i = 0;
@@ -29,6 +33,8 @@ pub fn run(ctx: &WestContext, args: &[String]) -> ExitCode {
             "--freeze" => freeze = true,
             "--validate" => validate = true,
             "--path" => path = true,
+            "--untracked" => untracked = true,
+            "--active-only" => active_only = true,
             "-o" | "--out" => {
                 if i + 1 >= args.len() {
                     eprintln!("west manifest: error: argument -o/--out: expected one argument");
@@ -77,7 +83,16 @@ pub fn run(ctx: &WestContext, args: &[String]) -> ExitCode {
         }
     }
 
-    let dict = match mf.as_dict(freeze) {
+    if untracked {
+        let cwd = env::current_dir().unwrap_or_else(|_| topdir.clone());
+        for u in untracked_paths(topdir, &mf) {
+            let rel = u.strip_prefix(&cwd).unwrap_or(&u);
+            ctx.log.inf(&rel.to_string_lossy(), false);
+        }
+        return ExitCode::SUCCESS;
+    }
+
+    let dict = match mf.as_dict(freeze, active_only) {
         Ok(d) => d,
         Err(e) => {
             ctx.log.err(&e, true);
@@ -95,4 +110,49 @@ pub fn run(ctx: &WestContext, args: &[String]) -> ExitCode {
         print!("{dumped}");
     }
     ExitCode::SUCCESS
+}
+
+fn untracked_paths(topdir: &Path, mf: &Manifest) -> Vec<PathBuf> {
+    let mut project_paths: Vec<PathBuf> = mf
+        .projects
+        .iter()
+        .filter_map(|p| p.abspath.clone())
+        .collect();
+    project_paths.sort();
+
+    let mut out = Vec::new();
+    walk_untracked(topdir, &project_paths, &mut out);
+
+    let west_dir = topdir.join(".west");
+    out.retain(|p| p != &west_dir);
+    out.sort();
+    out
+}
+
+fn walk_untracked(dir: &Path, project_paths: &[PathBuf], out: &mut Vec<PathBuf>) {
+    let Ok(entries) = fs::read_dir(dir) else {
+        return;
+    };
+    for entry in entries.flatten() {
+        let path = entry.path();
+        if !path.is_dir() || path.is_symlink() {
+            out.push(path);
+            continue;
+        }
+        let mut recursed = false;
+        for ppath in project_paths {
+            if *ppath == path {
+                recursed = true;
+                break;
+            }
+            if ppath.starts_with(&path) {
+                walk_untracked(&path, project_paths, out);
+                recursed = true;
+                break;
+            }
+        }
+        if !recursed {
+            out.push(path);
+        }
+    }
 }

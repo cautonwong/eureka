@@ -111,9 +111,8 @@ pub fn run(ctx: &WestContext, args: &[String]) -> ExitCode {
         } else {
             cwd.join(&dir_arg)
         };
-        let manifest_dir_canon = manifest_dir
-            .canonicalize()
-            .unwrap_or_else(|_| manifest_dir.clone());
+        let manifest_dir_canon =
+            std::path::absolute(&manifest_dir).unwrap_or_else(|_| manifest_dir.clone());
         let Some(topdir) = manifest_dir_canon.parent().map(Path::to_path_buf) else {
             ctx.log.err(
                 &format!("invalid local manifest directory: {dir_arg}"),
