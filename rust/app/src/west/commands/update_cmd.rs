@@ -19,6 +19,7 @@ struct UpdateOpts {
     submodules: bool,
     projects: Vec<String>,
     group_filter: Vec<String>,
+    submodule_init_config: Vec<String>,
 }
 
 pub fn run(ctx: &WestContext, args: &[String]) -> ExitCode {
@@ -46,6 +47,7 @@ pub fn run(ctx: &WestContext, args: &[String]) -> ExitCode {
         submodules: true,
         projects: Vec::new(),
         group_filter: Vec::new(),
+        submodule_init_config: Vec::new(),
     };
 
     let mut i = 0;
@@ -69,8 +71,14 @@ pub fn run(ctx: &WestContext, args: &[String]) -> ExitCode {
                     opts.fetch_opts.push(args[i].clone());
                 }
             }
-            "--name-cache" | "--path-cache" | "--submodule-init-config" => {
+            "--name-cache" | "--path-cache" => {
                 i += 1;
+            }
+            "--submodule-init-config" => {
+                i += 1;
+                if i < args.len() {
+                    opts.submodule_init_config.push(args[i].clone());
+                }
             }
             "-g" | "--group-filter" | "--gf" => {
                 i += 1;
@@ -234,7 +242,14 @@ fn update_project(
     ctx.log
         .banner(&format!("updating {} ({}):", proj.name, proj.path));
 
-    if !git::is_git_repo(abspath) {
+    let update_start = std::time::Instant::now();
+    let mut stats: Vec<(&'static str, f64)> = Vec::new();
+
+    let t_cloned = std::time::Instant::now();
+    let is_cloned = git::is_git_repo(abspath);
+    stats.push(("check if cloned", t_cloned.elapsed().as_secs_f64()));
+    if !is_cloned {
+        let t_init = std::time::Instant::now();
         ctx.log
             .small_banner(&format!("{}: initializing", proj.name));
         let abspath_s = abspath.to_string_lossy().into_owned();
@@ -247,10 +262,12 @@ fn update_project(
             return Err("git init failed".to_string());
         }
         git::git_stdout(abspath, &["remote", "add", "--", "origin", url])?;
+        stats.push(("init", t_init.elapsed().as_secs_f64()));
     } else {
         let _ = git::run_git(abspath, &["remote", "set-url", "origin", url]);
     }
 
+    let t_fetch = std::time::Instant::now();
     let rev = proj.revision.clone();
     let is_sha = is_full_sha(&rev);
     let have_sha = opts.fetch_smart && is_sha && proj.sha(&rev).is_ok();
@@ -293,17 +310,21 @@ fn update_project(
         let sha = proj.sha(&rev)?;
         git::git_stdout(abspath, &["update-ref", QUAL_MANIFEST_REV_BRANCH, &sha])?;
     }
+    stats.push(("fetch", t_fetch.elapsed().as_secs_f64()));
 
+    let t_head = std::time::Instant::now();
     let mut head_ok = proj.sha("HEAD").is_ok();
     if !head_ok {
         let out = git::run_git(abspath, &["checkout", "--detach", QUAL_MANIFEST_REV_BRANCH])?;
         print_output(&out);
         head_ok = proj.sha("HEAD").is_ok();
     }
+    stats.push(("check HEAD is ok", t_head.elapsed().as_secs_f64()));
     let current_branch = git::git_stdout(abspath, &["rev-parse", "--abbrev-ref", "HEAD"])
         .unwrap_or_else(|_| "HEAD".to_string())
         .trim()
         .to_string();
+    let t_strategy = std::time::Instant::now();
     if opts.keep_descendants
         && head_ok
         && proj
@@ -338,26 +359,55 @@ fn update_project(
         }
         post_checkout_help(ctx, proj, &current_branch);
     }
+    stats.push((
+        "checkout new manifest-rev",
+        t_strategy.elapsed().as_secs_f64(),
+    ));
 
+    let t_submodules = std::time::Instant::now();
     if opts.submodules {
+        let mut pre: Vec<String> = Vec::new();
+        for cfg in &opts.submodule_init_config {
+            pre.push("-c".to_string());
+            pre.push(cfg.clone());
+        }
         match &proj.submodules {
             Submodules::Bool(false) => {}
             Submodules::Bool(true) => {
                 if abspath.join(".gitmodules").is_file() {
-                    let _ =
-                        git::run_git(abspath, &["submodule", "update", "--init", "--recursive"]);
+                    let mut args = pre.clone();
+                    args.extend(["submodule", "update", "--init", "--recursive"].map(String::from));
+                    let refs: Vec<&str> = args.iter().map(String::as_str).collect();
+                    let _ = git::run_git(abspath, &refs);
                 }
             }
             Submodules::List(subs) => {
                 for s in subs {
-                    let _ =
-                        git::run_git(abspath, &["submodule", "update", "--init", "--", &s.path]);
+                    let mut args = pre.clone();
+                    args.extend(
+                        ["submodule", "update", "--init", "--", s.path.as_str()].map(String::from),
+                    );
+                    let refs: Vec<&str> = args.iter().map(String::as_str).collect();
+                    let _ = git::run_git(abspath, &refs);
                 }
             }
         }
     }
+    stats.push(("update submodules", t_submodules.elapsed().as_secs_f64()));
 
-    let _ = opts.stats;
+    if opts.stats {
+        let total = update_start.elapsed().as_secs_f64();
+        let measured: f64 = stats.iter().map(|(_, seconds)| *seconds).sum();
+        ctx.log.inf("performance statistics:", false);
+        for (name, seconds) in &stats {
+            ctx.log.inf(&format!("  {name}: {seconds:.6} sec"), false);
+        }
+        ctx.log.inf(
+            &format!("  other work: {:.6} sec", (total - measured).max(0.0)),
+            false,
+        );
+        ctx.log.inf(&format!("  TOTAL: {total:.6} sec"), false);
+    }
     Ok(())
 }
 

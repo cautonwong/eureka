@@ -33,7 +33,6 @@ This path needs the Python dependencies that west declares in `pyproject.toml`.
 
 ## Known gaps
 
-- `west update --stats` accepts the flag but does not print timings.
-- `west update --name-cache`, `--path-cache`, `--submodule-init-config`, and `update.auto-cache` accept the flags but do not use a cache.
+- `west update --name-cache`, `--path-cache`, and `update.auto-cache` accept the flags but do not use a cache.
 
 See [MAP.md](MAP.md) and [DECISIONS.md](DECISIONS.md) for the port state and the architecture decisions.

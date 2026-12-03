@@ -45,8 +45,7 @@ See [DECISIONS.md](DECISIONS.md):
 
 ## Known gaps
 
-- `west update --stats` timing output is not implemented. The flag is accepted.
-- `west update --name-cache`, `--path-cache`, `--submodule-init-config`, and `update.auto-cache` are accepted but do not use a cache.
+- `west update --name-cache`, `--path-cache`, and `update.auto-cache` are accepted but do not use a cache.
 - Extension commands require a Python interpreter and the west source tree. The binary discovers `<repo>/src/west/app/main.py` and `<repo>/.venv`, or accepts `WEST_PYTHONPATH` and `WEST_PYTHON`.
 
 ## Out of scope
