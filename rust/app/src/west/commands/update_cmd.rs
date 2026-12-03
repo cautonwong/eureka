@@ -545,24 +545,24 @@ fn update_project(
     stats.push(("fetch", t_fetch.elapsed().as_secs_f64()));
 
     let t_head = std::time::Instant::now();
-    let mut head_ok = proj.sha("HEAD").is_ok();
-    if !head_ok {
+    if proj.sha("HEAD").is_err() {
         let out = git::run_git(abspath, &["checkout", "--detach", QUAL_MANIFEST_REV_BRANCH])?;
         print_output(&out);
-        head_ok = proj.sha("HEAD").is_ok();
     }
     stats.push(("check HEAD is ok", t_head.elapsed().as_secs_f64()));
     let current_branch = git::git_stdout(abspath, &["rev-parse", "--abbrev-ref", "HEAD"])
         .unwrap_or_else(|_| "HEAD".to_string())
         .trim()
         .to_string();
-    let t_strategy = std::time::Instant::now();
-    if opts.keep_descendants
-        && head_ok
-        && proj
-            .is_ancestor_of(QUAL_MANIFEST_REV_BRANCH, "HEAD")
+    let detached = current_branch.is_empty() || current_branch == "HEAD";
+    let is_ancestor = if detached {
+        false
+    } else {
+        proj.is_ancestor_of(QUAL_MANIFEST_REV_BRANCH, &current_branch)
             .unwrap_or(false)
-    {
+    };
+    let t_strategy = std::time::Instant::now();
+    if opts.keep_descendants && is_ancestor {
         ctx.log.inf(
             &format!(
                 "west update: left descendant branch \"{current_branch}\" checked out; current status:"
@@ -571,7 +571,7 @@ fn update_project(
         );
         let out = git::run_git(abspath, &["status"])?;
         print_output(&out);
-    } else if opts.rebase && head_ok {
+    } else if opts.rebase && !detached {
         let sha = proj.sha(QUAL_MANIFEST_REV_BRANCH)?;
         ctx.log.inf(
             &format!("west update: rebasing to manifest-rev {sha}"),
