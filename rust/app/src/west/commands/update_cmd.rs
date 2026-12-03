@@ -1,5 +1,7 @@
 use std::collections::HashSet;
+use std::fs;
 use std::io::IsTerminal;
+use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
 use crate::cli::west::commands::WestContext;
@@ -15,11 +17,15 @@ struct UpdateOpts {
     keep_descendants: bool,
     rebase: bool,
     fetch_smart: bool,
+    fetch_always: bool,
     fetch_opts: Vec<String>,
     submodules: bool,
     projects: Vec<String>,
     group_filter: Vec<String>,
     submodule_init_config: Vec<String>,
+    name_cache: Option<String>,
+    path_cache: Option<String>,
+    auto_cache: Option<String>,
 }
 
 pub fn run(ctx: &WestContext, args: &[String]) -> ExitCode {
@@ -33,6 +39,10 @@ pub fn run(ctx: &WestContext, args: &[String]) -> ExitCode {
         return ctx.no_workspace_error("update");
     };
 
+    let fetch_strategy = ctx
+        .config
+        .get("update.fetch", crate::cli::west::config::ConfigFile::All)
+        .unwrap_or_else(|| "smart".to_string());
     let mut opts = UpdateOpts {
         stats: false,
         narrow: ctx.config.get_bool(
@@ -42,12 +52,25 @@ pub fn run(ctx: &WestContext, args: &[String]) -> ExitCode {
         ),
         keep_descendants: false,
         rebase: false,
-        fetch_smart: true,
+        fetch_smart: fetch_strategy != "always",
+        fetch_always: fetch_strategy == "always",
         fetch_opts: Vec::new(),
         submodules: true,
         projects: Vec::new(),
         group_filter: Vec::new(),
         submodule_init_config: Vec::new(),
+        name_cache: ctx.config.get(
+            "update.name-cache",
+            crate::cli::west::config::ConfigFile::All,
+        ),
+        path_cache: ctx.config.get(
+            "update.path-cache",
+            crate::cli::west::config::ConfigFile::All,
+        ),
+        auto_cache: ctx.config.get(
+            "update.auto-cache",
+            crate::cli::west::config::ConfigFile::All,
+        ),
     };
 
     let mut i = 0;
@@ -62,7 +85,8 @@ pub fn run(ctx: &WestContext, args: &[String]) -> ExitCode {
             "-f" | "--fetch" => {
                 i += 1;
                 if i < args.len() {
-                    opts.fetch_smart = args[i] != "always";
+                    opts.fetch_always = args[i] == "always";
+                    opts.fetch_smart = !opts.fetch_always;
                 }
             }
             "-o" | "--fetch-opt" => {
@@ -71,8 +95,32 @@ pub fn run(ctx: &WestContext, args: &[String]) -> ExitCode {
                     opts.fetch_opts.push(args[i].clone());
                 }
             }
-            "--name-cache" | "--path-cache" => {
+            "--name-cache" => {
                 i += 1;
+                if i < args.len() {
+                    opts.name_cache = Some(args[i].clone());
+                }
+            }
+            "--path-cache" => {
+                i += 1;
+                if i < args.len() {
+                    opts.path_cache = Some(args[i].clone());
+                }
+            }
+            "--auto-cache" => {
+                i += 1;
+                if i < args.len() {
+                    opts.auto_cache = Some(args[i].clone());
+                }
+            }
+            s if s.starts_with("--name-cache=") => {
+                opts.name_cache = Some(s["--name-cache=".len()..].to_string());
+            }
+            s if s.starts_with("--path-cache=") => {
+                opts.path_cache = Some(s["--path-cache=".len()..].to_string());
+            }
+            s if s.starts_with("--auto-cache=") => {
+                opts.auto_cache = Some(s["--auto-cache=".len()..].to_string());
             }
             "--submodule-init-config" => {
                 i += 1;
@@ -170,9 +218,8 @@ pub fn run(ctx: &WestContext, args: &[String]) -> ExitCode {
             updated.insert(proj.name.clone());
             progressed = true;
 
-            if let Err(e) = update_project(ctx, topdir, proj, &opts) {
-                ctx.log
-                    .err(&format!("failed to update {}: {e}", proj.name), false);
+            if update_project(ctx, topdir, proj, &opts).is_err() {
+                ctx.log.dbg(&format!("{}: update failed", proj.name));
                 failed.push(proj.name.clone());
             }
         }
@@ -183,10 +230,16 @@ pub fn run(ctx: &WestContext, args: &[String]) -> ExitCode {
     }
 
     if !failed.is_empty() {
-        ctx.log.err(
-            &format!("update failed for project(s): {}", failed.join(", ")),
-            true,
-        );
+        if failed.len() < 20 {
+            let s = if failed.len() > 1 { "s" } else { "" };
+            ctx.log.err(
+                &format!("update failed for project{s} {}", failed.join(", ")),
+                false,
+            );
+        } else {
+            ctx.log
+                .err("update failed for multiple projects; see above", false);
+        }
         return ExitCode::from(1);
     }
     ExitCode::SUCCESS
@@ -224,6 +277,147 @@ fn strip_ansi(s: &str) -> String {
     out
 }
 
+fn native_path(p: PathBuf) -> PathBuf {
+    if cfg!(windows) {
+        PathBuf::from(p.to_string_lossy().replace('/', "\\"))
+    } else {
+        p
+    }
+}
+
+fn expand_path(raw: &str) -> PathBuf {
+    if let Some(rest) = raw.strip_prefix('~') {
+        let rest = rest
+            .strip_prefix('/')
+            .or_else(|| rest.strip_prefix('\\'))
+            .unwrap_or(rest);
+        if let Some(home) = std::env::var_os("USERPROFILE").or_else(|| std::env::var_os("HOME")) {
+            return native_path(PathBuf::from(home).join(rest));
+        }
+    }
+    native_path(PathBuf::from(raw))
+}
+
+fn project_auto_cache(proj: &Project, auto_cache: Option<&str>) -> Option<PathBuf> {
+    let base = expand_path(auto_cache?);
+    let url = proj.url.as_deref()?;
+    let trimmed = url.trim_end_matches(['/', '\\']);
+    let base_name = Path::new(trimmed)
+        .file_name()?
+        .to_string_lossy()
+        .into_owned();
+    let hash = format!("{:x}", md5::compute(url.as_bytes()));
+    Some(base.join(base_name).join(hash))
+}
+
+fn project_cache(proj: &Project, opts: &UpdateOpts) -> Option<PathBuf> {
+    if let Some(name_cache) = opts.name_cache.as_deref() {
+        let candidate = native_path(expand_path(name_cache).join(&proj.name));
+        if candidate.is_dir() {
+            return Some(candidate);
+        }
+    }
+    if let Some(path_cache) = opts.path_cache.as_deref() {
+        let candidate = native_path(expand_path(path_cache).join(&proj.path));
+        if candidate.is_dir() {
+            return Some(candidate);
+        }
+    }
+    project_auto_cache(proj, opts.auto_cache.as_deref())
+}
+
+fn cache_rev_type(proj: &Project, cache_dir: &Path) -> String {
+    let out = match git::run_git(cache_dir, &["cat-file", "-t", &proj.revision]) {
+        Ok(out) => out,
+        Err(_) => return "other".to_string(),
+    };
+    if !out.status.success() {
+        return "other".to_string();
+    }
+    let kind = String::from_utf8_lossy(&out.stdout).trim().to_string();
+    if kind == "blob" || kind == "tree" || kind == "tag" {
+        return kind;
+    }
+    if kind != "commit" {
+        return "other".to_string();
+    }
+    let out = match git::run_git(
+        cache_dir,
+        &[
+            "rev-parse",
+            "--verify",
+            "--symbolic-full-name",
+            &proj.revision,
+        ],
+    ) {
+        Ok(out) => out,
+        Err(_) => return "other".to_string(),
+    };
+    if !out.status.success() {
+        return "other".to_string();
+    }
+    let name = String::from_utf8_lossy(&out.stdout).trim().to_string();
+    if name.starts_with("refs/heads") {
+        "branch".to_string()
+    } else if name.starts_with("refs/tags") {
+        "tag".to_string()
+    } else if name.is_empty() {
+        "commit".to_string()
+    } else {
+        "other".to_string()
+    }
+}
+
+fn handle_auto_cache(ctx: &WestContext, proj: &Project, opts: &UpdateOpts) -> Result<(), String> {
+    let Some(auto_dir) = project_auto_cache(proj, opts.auto_cache.as_deref()) else {
+        return Ok(());
+    };
+    if project_cache(proj, opts).as_deref() != Some(auto_dir.as_path()) {
+        return Ok(());
+    }
+    let url = proj
+        .url
+        .as_deref()
+        .ok_or_else(|| format!("project {} has no url", proj.name))?;
+    if !auto_dir.exists() {
+        let parent = auto_dir
+            .parent()
+            .ok_or_else(|| format!("invalid auto-cache path {}", auto_dir.display()))?;
+        fs::create_dir_all(parent)
+            .map_err(|e| format!("cannot create {}: {e}", parent.display()))?;
+        let auto_s = auto_dir.to_string_lossy().into_owned();
+        let out = git::run_git(parent, &["clone", "--mirror", "--", url, &auto_s])?;
+        print_output(&out);
+        if !out.status.success() {
+            return Err(format!("cannot clone auto-cache for {}", proj.name));
+        }
+        let info = format!(
+            "\nThe following local cache directory was automatically created by west:\n- Local Cache:  {}\n- Project Url:  {}\n",
+            auto_dir
+                .file_name()
+                .map(|n| n.to_string_lossy().into_owned())
+                .unwrap_or_default(),
+            url
+        );
+        fs::write(format!("{auto_s}.info"), info)
+            .map_err(|e| format!("cannot write {auto_s}.info: {e}"))?;
+    } else {
+        if !opts.fetch_always {
+            let rev_type = cache_rev_type(proj, &auto_dir);
+            if rev_type == "tag" || rev_type == "commit" {
+                ctx.log.dbg(&format!(
+                    "{}: auto-cache already contains {} {}",
+                    proj.name, rev_type, proj.revision
+                ));
+                return Ok(());
+            }
+        }
+        let out = git::run_git(&auto_dir, &["remote", "update", "--prune"])?;
+        print_output(&out);
+    }
+    Ok(())
+}
+
 fn update_project(
     ctx: &WestContext,
     topdir: &std::path::Path,
@@ -242,6 +436,9 @@ fn update_project(
     ctx.log
         .banner(&format!("updating {} ({}):", proj.name, proj.path));
 
+    handle_auto_cache(ctx, proj, opts)?;
+    let cache_dir = project_cache(proj, opts);
+
     let update_start = std::time::Instant::now();
     let mut stats: Vec<(&'static str, f64)> = Vec::new();
 
@@ -250,23 +447,55 @@ fn update_project(
     stats.push(("check if cloned", t_cloned.elapsed().as_secs_f64()));
     if !is_cloned {
         let t_init = std::time::Instant::now();
-        ctx.log
-            .small_banner(&format!("{}: initializing", proj.name));
-        let abspath_s = abspath.to_string_lossy().into_owned();
-        let out = git::run_git(
-            topdir,
-            &["init", "--initial-branch=init_placeholder", &abspath_s],
-        )?;
-        print_output(&out);
-        if !out.status.success() {
-            return Err("git init failed".to_string());
+        if let Some(cache) = &cache_dir {
+            ctx.log
+                .small_banner(&format!("{}: cloning from {}", proj.name, cache.display()));
+            let abspath_s = abspath.to_string_lossy().into_owned();
+            let cache_s = cache.to_string_lossy().into_owned();
+            let out = git::run_git(
+                topdir,
+                &[
+                    "clone",
+                    "--no-checkout",
+                    "--origin",
+                    "origin",
+                    &cache_s,
+                    &abspath_s,
+                ],
+            )?;
+            print_output(&out);
+            if !out.status.success() {
+                return Err(format!("cannot clone {} from cache", proj.name));
+            }
+            git::git_stdout(abspath, &["remote", "set-url", "--", "origin", url])?;
+            git::git_stdout(abspath, &["update-ref", "--no-deref", "HEAD", "HEAD"])?;
+            let branches = git::git_stdout(
+                abspath,
+                &["for-each-ref", "--format=%(refname)", "refs/heads/*"],
+            )?;
+            for branch in branches.lines().map(str::trim).filter(|b| !b.is_empty()) {
+                let _ = git::run_git(abspath, &["update-ref", "-d", branch]);
+            }
+        } else {
+            ctx.log
+                .small_banner(&format!("{}: initializing", proj.name));
+            let abspath_s = abspath.to_string_lossy().into_owned();
+            let out = git::run_git(
+                topdir,
+                &["init", "--initial-branch=init_placeholder", &abspath_s],
+            )?;
+            print_output(&out);
+            if !out.status.success() {
+                return Err("git init failed".to_string());
+            }
+            git::git_stdout(abspath, &["remote", "add", "--", "origin", url])?;
         }
-        git::git_stdout(abspath, &["remote", "add", "--", "origin", url])?;
         stats.push(("init", t_init.elapsed().as_secs_f64()));
     } else {
         let _ = git::run_git(abspath, &["remote", "set-url", "origin", url]);
     }
 
+    handle_auto_cache(ctx, proj, opts)?;
     let t_fetch = std::time::Instant::now();
     let rev = proj.revision.clone();
     let is_sha = is_full_sha(&rev);
@@ -289,7 +518,10 @@ fn update_project(
         }
         args.extend(opts.fetch_opts.clone());
         args.push("--".into());
-        args.push(url.to_string());
+        let fetch_url = project_auto_cache(proj, opts.auto_cache.as_deref())
+            .map(|p| p.to_string_lossy().into_owned())
+            .unwrap_or_else(|| url.to_string());
+        args.push(fetch_url);
         args.push(refspec);
         let arg_refs: Vec<&str> = args.iter().map(String::as_str).collect();
         let out = git::run_git(abspath, &arg_refs)?;

@@ -45,7 +45,7 @@ See [DECISIONS.md](DECISIONS.md):
 
 ## Known gaps
 
-- `west update --name-cache`, `--path-cache`, and `update.auto-cache` are accepted but do not use a cache.
+None. Path, name, and auto caches are implemented, including the auto-cache `.info` file and mirror updates.
 - Extension commands require a Python interpreter and the west source tree. The binary discovers `<repo>/src/west/app/main.py` and `<repo>/.venv`, or accepts `WEST_PYTHONPATH` and `WEST_PYTHON`.
 
 ## Out of scope

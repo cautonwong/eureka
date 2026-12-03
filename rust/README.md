@@ -33,6 +33,6 @@ This path needs the Python dependencies that west declares in `pyproject.toml`.
 
 ## Known gaps
 
-- `west update --name-cache`, `--path-cache`, and `update.auto-cache` accept the flags but do not use a cache.
+None. Path, name, and auto caches are implemented.
 
 See [MAP.md](MAP.md) and [DECISIONS.md](DECISIONS.md) for the port state and the architecture decisions.
