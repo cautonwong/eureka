@@ -1,6 +1,6 @@
 use crate::cli::west::extensions::ExtCommandGroup;
 
-pub const WEST_VERSION: &str = "v1.5.0";
+pub const WEST_VERSION: &str = "v1.5.99";
 
 pub const TOP_LEVEL_USAGE: &str = "usage: west [-h] [-z ZEPHYR_BASE] [-v] [-q] [-V] <command> ...";
 

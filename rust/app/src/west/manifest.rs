@@ -652,11 +652,14 @@ impl Manifest {
         Ok(out)
     }
 
-    pub fn as_dict(&self, freeze: bool) -> Result<Value, String> {
+    pub fn as_dict(&self, freeze: bool, active_only: bool) -> Result<Value, String> {
         let mut mf = Map::new();
         mf.insert("version".into(), Value::String(SCHEMA_VERSION.to_string()));
         let mut proj_list = Vec::new();
         for p in self.projects.iter().skip(1) {
+            if active_only && !self.is_active(p) {
+                continue;
+            }
             let frozen_sha = if freeze {
                 Some(
                     p.sha("HEAD")

@@ -17,6 +17,7 @@ pub fn run(ctx: &WestContext, args: &[String]) -> ExitCode {
     let _ = util_rs::port::west_dir(Some(serde_json::Value::String(
         topdir.to_string_lossy().into_owned(),
     )));
-    ctx.log.inf(&topdir.to_string_lossy(), false);
+    ctx.log
+        .inf(&topdir.to_string_lossy().replace('\\', "/"), false);
     ExitCode::SUCCESS
 }

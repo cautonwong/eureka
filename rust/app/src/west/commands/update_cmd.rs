@@ -1,12 +1,12 @@
 use std::collections::HashSet;
-use std::fs;
+use std::io::IsTerminal;
 use std::process::ExitCode;
 
 use crate::cli::west::commands::WestContext;
 use crate::cli::west::git;
 use crate::cli::west::help;
 use crate::cli::west::manifest::{
-    ImportFlag, Manifest, Project, QUAL_MANIFEST_REV_BRANCH, Submodules,
+    ImportFlag, Manifest, Project, QUAL_MANIFEST_REV_BRANCH, Submodules, is_group,
 };
 
 struct UpdateOpts {
@@ -18,6 +18,7 @@ struct UpdateOpts {
     fetch_opts: Vec<String>,
     submodules: bool,
     projects: Vec<String>,
+    group_filter: Vec<String>,
 }
 
 pub fn run(ctx: &WestContext, args: &[String]) -> ExitCode {
@@ -44,6 +45,7 @@ pub fn run(ctx: &WestContext, args: &[String]) -> ExitCode {
         fetch_opts: Vec::new(),
         submodules: true,
         projects: Vec::new(),
+        group_filter: Vec::new(),
     };
 
     let mut i = 0;
@@ -67,9 +69,23 @@ pub fn run(ctx: &WestContext, args: &[String]) -> ExitCode {
                     opts.fetch_opts.push(args[i].clone());
                 }
             }
-            "--name-cache" | "--path-cache" | "-g" | "--group-filter" => {
+            "--name-cache" | "--path-cache" | "--submodule-init-config" => {
                 i += 1;
             }
+            "-g" | "--group-filter" | "--gf" => {
+                i += 1;
+                if i < args.len() {
+                    opts.group_filter.push(args[i].clone());
+                }
+            }
+            s if s.starts_with("--group-filter=") => {
+                opts.group_filter
+                    .push(s["--group-filter=".len()..].to_string());
+            }
+            s if s.starts_with("--gf=") => {
+                opts.group_filter.push(s["--gf=".len()..].to_string());
+            }
+            "-x" | "--exclude-west" => {}
             other if !other.starts_with('-') => opts.projects.push(other.to_string()),
             other => {
                 eprintln!("west update: error: unrecognized arguments: {other}");
@@ -84,7 +100,7 @@ pub fn run(ctx: &WestContext, args: &[String]) -> ExitCode {
 
     // Iterative loop: updating a project may enable new project-level `import:` entries!
     for _pass in 0..8 {
-        let mf = match Manifest::from_topdir(topdir, &ctx.config, ImportFlag::Default)
+        let mut mf = match Manifest::from_topdir(topdir, &ctx.config, ImportFlag::Default)
             .or_else(|_| Manifest::from_topdir(topdir, &ctx.config, ImportFlag::IgnoreProjects))
         {
             Ok(m) => m,
@@ -93,6 +109,36 @@ pub fn run(ctx: &WestContext, args: &[String]) -> ExitCode {
                 return ExitCode::from(1);
             }
         };
+        for item in &opts.group_filter {
+            for part in item.split(',') {
+                let part = part.trim();
+                let (enable, name) = if let Some(g) = part.strip_prefix('-') {
+                    (false, g)
+                } else if let Some(g) = part.strip_prefix('+') {
+                    (true, g)
+                } else {
+                    ctx.log.err(
+                        &format!("invalid --group-filter item {part}: must start with - or +"),
+                        true,
+                    );
+                    return ExitCode::from(1);
+                };
+                if !is_group(name) {
+                    ctx.log.err(
+                        &format!(
+                            "invalid --group-filter item {part}: \"{name}\" is not a valid group name"
+                        ),
+                        true,
+                    );
+                    return ExitCode::from(1);
+                }
+                if enable {
+                    mf.disabled_groups.remove(name);
+                } else {
+                    mf.disabled_groups.insert(name.to_string());
+                }
+            }
+        }
 
         let targets = match mf.get_projects(&opts.projects, true, false) {
             Ok(ps) => ps,
@@ -116,7 +162,7 @@ pub fn run(ctx: &WestContext, args: &[String]) -> ExitCode {
             updated.insert(proj.name.clone());
             progressed = true;
 
-            if let Err(e) = update_project(ctx, proj, &opts) {
+            if let Err(e) = update_project(ctx, topdir, proj, &opts) {
                 ctx.log
                     .err(&format!("failed to update {}: {e}", proj.name), false);
                 failed.push(proj.name.clone());
@@ -138,7 +184,44 @@ pub fn run(ctx: &WestContext, args: &[String]) -> ExitCode {
     ExitCode::SUCCESS
 }
 
-fn update_project(ctx: &WestContext, proj: &Project, opts: &UpdateOpts) -> Result<(), String> {
+fn print_output(out: &std::process::Output) {
+    let strip = !std::io::stdout().is_terminal();
+    let stdout = String::from_utf8_lossy(&out.stdout);
+    let stderr = String::from_utf8_lossy(&out.stderr);
+    if strip {
+        print!("{}", strip_ansi(&stdout));
+        eprint!("{}", strip_ansi(&stderr));
+    } else {
+        print!("{stdout}");
+        eprint!("{stderr}");
+    }
+}
+
+fn strip_ansi(s: &str) -> String {
+    let mut out = String::with_capacity(s.len());
+    let mut chars = s.chars().peekable();
+    while let Some(c) = chars.next() {
+        if c == '\x1b' && chars.peek() == Some(&'[') {
+            chars.next();
+            while let Some(&n) = chars.peek() {
+                chars.next();
+                if ('@'..='~').contains(&n) {
+                    break;
+                }
+            }
+            continue;
+        }
+        out.push(c);
+    }
+    out
+}
+
+fn update_project(
+    ctx: &WestContext,
+    topdir: &std::path::Path,
+    proj: &Project,
+    opts: &UpdateOpts,
+) -> Result<(), String> {
     let abspath = proj
         .abspath
         .as_ref()
@@ -152,55 +235,75 @@ fn update_project(ctx: &WestContext, proj: &Project, opts: &UpdateOpts) -> Resul
         .banner(&format!("updating {} ({}):", proj.name, proj.path));
 
     if !git::is_git_repo(abspath) {
-        fs::create_dir_all(abspath)
-            .map_err(|e| format!("cannot create {}: {e}", abspath.display()))?;
-        git::git_stdout(abspath, &["init"])?;
-        git::git_stdout(abspath, &["remote", "add", "origin", url])?;
+        ctx.log
+            .small_banner(&format!("{}: initializing", proj.name));
+        let abspath_s = abspath.to_string_lossy().into_owned();
+        let out = git::run_git(
+            topdir,
+            &["init", "--initial-branch=init_placeholder", &abspath_s],
+        )?;
+        print_output(&out);
+        if !out.status.success() {
+            return Err("git init failed".to_string());
+        }
+        git::git_stdout(abspath, &["remote", "add", "--", "origin", url])?;
     } else {
-        // Ensure origin URL matches manifest
         let _ = git::run_git(abspath, &["remote", "set-url", "origin", url]);
     }
 
-    // Fetch if needed (always fetch when not smart or revision isn't an existing commit SHA)
-    let have_sha =
-        opts.fetch_smart && is_full_sha(&proj.revision) && proj.sha(&proj.revision).is_ok();
+    let rev = proj.revision.clone();
+    let is_sha = is_full_sha(&rev);
+    let have_sha = opts.fetch_smart && is_sha && proj.sha(&rev).is_ok();
     if !have_sha {
-        let mut fetch_args: Vec<String> = vec!["fetch".into(), "--tags".into()];
-        if let Some(depth) = proj.clone_depth {
-            fetch_args.push(format!("--depth={depth}"));
-        }
-        fetch_args.extend(opts.fetch_opts.clone());
-        fetch_args.push(url.to_string());
-        if opts.narrow {
-            fetch_args.push(proj.revision.clone());
+        ctx.log
+            .small_banner(&format!("{}: fetching, need revision {rev}", proj.name));
+        let refspec = if is_sha && !opts.narrow {
+            "refs/heads/*:refs/west/*".to_string()
         } else {
-            fetch_args.push(format!("+{}:{}", proj.revision, QUAL_MANIFEST_REV_BRANCH));
+            rev.clone()
+        };
+        let mut args: Vec<String> = vec!["fetch".into(), "-f".into()];
+        if !opts.narrow {
+            args.push("--tags".into());
         }
-        let arg_refs: Vec<&str> = fetch_args.iter().map(String::as_str).collect();
+        if let Some(depth) = proj.clone_depth {
+            args.push("--depth".into());
+            args.push(depth.to_string());
+        }
+        args.extend(opts.fetch_opts.clone());
+        args.push("--".into());
+        args.push(url.to_string());
+        args.push(refspec);
+        let arg_refs: Vec<&str> = args.iter().map(String::as_str).collect();
         let out = git::run_git(abspath, &arg_refs)?;
+        print_output(&out);
         if !out.status.success() {
-            // Fallback to plain fetch of revision into FETCH_HEAD
-            let mut fb_args: Vec<String> = vec!["fetch".into()];
-            if let Some(depth) = proj.clone_depth {
-                fb_args.push(format!("--depth={depth}"));
-            }
-            fb_args.extend(opts.fetch_opts.clone());
-            fb_args.push(url.to_string());
-            fb_args.push(proj.revision.clone());
-            let fb_refs: Vec<&str> = fb_args.iter().map(String::as_str).collect();
-            git::git_stdout(abspath, &fb_refs)?;
-            let sha = git::rev_parse_sha(abspath, "FETCH_HEAD")?;
-            git::git_stdout(abspath, &["update-ref", QUAL_MANIFEST_REV_BRANCH, &sha])?;
-        } else if opts.narrow {
-            let sha = git::rev_parse_sha(abspath, "FETCH_HEAD")?;
-            git::git_stdout(abspath, &["update-ref", QUAL_MANIFEST_REV_BRANCH, &sha])?;
+            return Err(format!(
+                "git fetch failed: {}",
+                String::from_utf8_lossy(&out.stderr).trim()
+            ));
         }
+        let sha = if is_sha && !opts.narrow {
+            proj.sha(&rev)?
+        } else {
+            git::rev_parse_sha(abspath, "FETCH_HEAD^{commit}")?
+        };
+        git::git_stdout(abspath, &["update-ref", QUAL_MANIFEST_REV_BRANCH, &sha])?;
     } else {
-        let sha = proj.sha(&proj.revision)?;
+        let sha = proj.sha(&rev)?;
         git::git_stdout(abspath, &["update-ref", QUAL_MANIFEST_REV_BRANCH, &sha])?;
     }
 
-    let head_ok = proj.sha("HEAD").is_ok();
+    let mut head_ok = proj.sha("HEAD").is_ok();
+    if !head_ok {
+        let out = git::run_git(abspath, &["checkout", "--detach", QUAL_MANIFEST_REV_BRANCH])?;
+        print_output(&out);
+        head_ok = proj.sha("HEAD").is_ok();
+    }
+    let current_branch = git::git_stdout(abspath, &["rev-parse", "--abbrev-ref", "HEAD"])
+        .unwrap_or_else(|_| "HEAD".to_string())
+        .trim()
+        .to_string();
     if opts.keep_descendants
         && head_ok
         && proj
@@ -209,15 +312,31 @@ fn update_project(ctx: &WestContext, proj: &Project, opts: &UpdateOpts) -> Resul
     {
         ctx.log.inf(
             &format!(
-                "{}: HEAD is a descendant of manifest-rev; keeping",
-                proj.name
+                "west update: left descendant branch \"{current_branch}\" checked out; current status:"
             ),
             false,
         );
+        let out = git::run_git(abspath, &["status"])?;
+        print_output(&out);
     } else if opts.rebase && head_ok {
-        git::git_stdout(abspath, &["rebase", QUAL_MANIFEST_REV_BRANCH])?;
+        let sha = proj.sha(QUAL_MANIFEST_REV_BRANCH)?;
+        ctx.log.inf(
+            &format!("west update: rebasing to manifest-rev {sha}"),
+            false,
+        );
+        let out = git::run_git(abspath, &["rebase", "manifest-rev"])?;
+        print_output(&out);
+        if !out.status.success() {
+            return Err("git rebase failed".to_string());
+        }
     } else {
-        git::git_stdout(abspath, &["checkout", "--detach", QUAL_MANIFEST_REV_BRANCH])?;
+        let sha = proj.sha(QUAL_MANIFEST_REV_BRANCH)?;
+        let out = git::run_git(abspath, &["checkout", "--detach", &sha])?;
+        print_output(&out);
+        if !out.status.success() {
+            return Err("git checkout failed".to_string());
+        }
+        post_checkout_help(ctx, proj, &current_branch);
     }
 
     if opts.submodules {
@@ -240,6 +359,16 @@ fn update_project(ctx: &WestContext, proj: &Project, opts: &UpdateOpts) -> Resul
 
     let _ = opts.stats;
     Ok(())
+}
+
+fn post_checkout_help(ctx: &WestContext, proj: &Project, branch: &str) {
+    if branch.is_empty() || branch == "HEAD" {
+        return;
+    }
+    ctx.log.wrn(&format!(
+        "left behind {} branch \"{}\"; to switch back to it (fast forward):\n  git -C {} checkout {}",
+        proj.name, branch, proj.path, branch
+    ));
 }
 
 fn is_full_sha(rev: &str) -> bool {

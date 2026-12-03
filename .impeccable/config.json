@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "doc/_static/css/custom.css"
+        ],
+        "createdAt": "2026-12-03T00:38:54.840Z",
+        "reason": "Upstream west Sphinx theme heading accent, not a card side-tab; vendor docs copied read-only for verification"
+      }
+    ]
+  }
+}
