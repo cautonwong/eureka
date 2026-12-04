@@ -1,0 +1,95 @@
+# EdgeC Reference Schema: DCU 698.45 Single-Source Object & Class 20 ACL Registry
+kind: edge_698_registry
+name: dcu_698_registry
+prefix: dcu_698
+schema_version: 1
+objects:
+  - oi: 0x4000
+    class_id: 8
+    name: date_time
+    scope: SINGLETON
+    tier: REQUIRED_REAL
+    attr_mask: [2, 3, 4]
+    method_mask: []
+    read_fn: dcu_698_param_read
+    write_fn: dcu_698_param_write
+    read_axdr: dcu_698_axdr_read_clock
+    write_axdr: dcu_698_axdr_write_clock
+    param_whitelist: true
+    acl:
+      exclude: false
+      attrs:
+        - { id: 2, rights: RW }
+        - { id: 3, rights: RW }
+        - { id: 4, rights: RW }
+      methods: []
+    doc: "Meter/DCU system date and time"
+  - oi: 0x0010
+    class_id: 1
+    name: forward_active_energy
+    scope: PER_METER
+    tier: REQUIRED_REAL
+    attr_mask: [2, 3, 4, 5]
+    method_mask: []
+    read_fn: dcu_698_var_read
+    read_axdr: dcu_698_axdr_read_energy
+    param_whitelist: false
+    acl:
+      exclude: false
+      attrs:
+        - { id: 2, rights: R }
+        - { id: 3, rights: R }
+        - { id: 4, rights: R }
+        - { id: 5, rights: R }
+      methods: []
+    doc: "Forward active energy"
+  - oi: 0x0020
+    class_id: 1
+    name: reverse_active_energy
+    scope: PER_METER
+    tier: REQUIRED_REAL
+    attr_mask: [2, 3, 4, 5]
+    method_mask: []
+    read_fn: dcu_698_var_read
+    read_axdr: dcu_698_axdr_read_energy
+    param_whitelist: false
+    acl:
+      exclude: false
+      attrs:
+        - { id: 2, rights: R }
+        - { id: 3, rights: R }
+        - { id: 4, rights: R }
+        - { id: 5, rights: R }
+      methods: []
+    doc: "Reverse active energy (shares deduplicated ACL attr array with 0x0010)"
+  - oi: 0x8000
+    class_id: 10
+    name: remote_control
+    scope: SHARED
+    tier: HW_GATED
+    attr_mask: [2, 4, 5]
+    method_mask: [127, 128, 129, 130, 131]
+    method_fn: dcu_698_ctrl_method
+    action_axdr: dcu_698_axdr_action_ctrl
+    param_whitelist: false
+    acl:
+      exclude: false
+      attrs:
+        - { id: 2, rights: R }
+        - { id: 4, rights: R }
+        - { id: 5, rights: R }
+      methods: [127, 128, 129, 130, 131]
+    doc: "Remote relay control (table A.9 methods 127..131)"
+  - oi: 0x4400
+    class_id: 20
+    name: app_connection
+    scope: SINGLETON
+    tier: NOT_APPLICABLE_DAR5
+    attr_mask: [2]
+    method_mask: []
+    param_whitelist: false
+    acl:
+      exclude: true
+      attrs: []
+      methods: []
+    doc: "Class 20 self-descriptor excluded from ACL list"

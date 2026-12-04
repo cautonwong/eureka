@@ -4,7 +4,7 @@ use std::process::{Command, Output};
 use tempfile::TempDir;
 
 fn west_bin() -> &'static str {
-    env!("CARGO_BIN_EXE_west")
+    env!("CARGO_BIN_EXE_hx")
 }
 
 fn run_git(dir: &Path, args: &[&str]) {

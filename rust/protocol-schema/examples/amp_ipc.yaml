@@ -1,0 +1,25 @@
+# HFP 3.0 Reference Schema: Dual-Core AMP Lock-Free Shared-SRAM SPSC Message POD
+kind: ipc_pod
+name: amp_metrology
+c_type: amp_metrology_msg_t
+schema_version: 1
+ring_capacity: 64
+cache_line_bytes: 32
+max_bytes: 64
+fields:
+  - name: seq
+    type: u32
+    doc: "Monotonic IPC frame sequence"
+  - name: msg_id
+    type: u16
+    doc: "Pure-POD command/event discriminator"
+  - name: payload_len
+    type: u16
+    doc: "Valid bytes in payload[]"
+  - name: lptim_ms
+    type: u64
+    doc: "Shared LSE LPTIM timestamp"
+  - name: payload
+    type: u8
+    count: 16
+    doc: "Inline POD payload (zero cross-core RAM pointers)"

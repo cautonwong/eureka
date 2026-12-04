@@ -9,6 +9,6 @@ fn recorded_cases() {
     trycmd::TestCases::new()
         .env("WEST_CONFIG_GLOBAL", global.to_string_lossy())
         .env("WEST_CONFIG_SYSTEM", system.to_string_lossy())
-        .register_bin("west", std::path::Path::new(env!("CARGO_BIN_EXE_west")))
+        .register_bin("west", std::path::Path::new(env!("CARGO_BIN_EXE_hx")))
         .case("../app-cases/*.toml");
 }

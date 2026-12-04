@@ -1,0 +1,30 @@
+# EdgeC Reference Schema: Robotics zc_bus Topic Mapping
+kind: edge_point_mapping
+name: robotics_zc_map
+prefix: robo_zc
+protocol: zc_topic
+schema_version: 1
+points:
+  - handle: 4001
+    name: joint0_torque_nm
+    value_type: F64
+    access: RO
+    scale: 0.001
+    offset: 0.0
+    deadband: 0.0
+    address:
+      topic_id: 101
+      latest_wins: true
+    doc: "Joint 0 measured torque"
+  - handle: 4002
+    name: estop_cmd
+    value_type: BOOL
+    access: CONTROL
+    scale: 1.0
+    offset: 0.0
+    deadband: 0.0
+    address:
+      topic_id: 102
+      latest_wins: false
+    control_route: CMD_ROBOT_ESTOP
+    doc: "Emergency stop latch command"

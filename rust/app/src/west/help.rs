@@ -96,6 +96,7 @@ pub fn builtin_command_help(cmd: &str) -> Option<&'static str> {
         "grep" => Some(include_str!("help_docs/grep.txt")),
         "config" => Some(include_str!("help_docs/config.txt")),
         "topdir" => Some(include_str!("help_docs/topdir.txt")),
+        "schema" => Some(include_str!("help_docs/schema.txt")),
         "help" => Some(
             "usage: west help [-h] [command]\n\nPrint information about west or a command.\n\npositional arguments:\n  command     command to get help for\n\noptional arguments:\n  -h, --help  show this help message and exit\n",
         ),

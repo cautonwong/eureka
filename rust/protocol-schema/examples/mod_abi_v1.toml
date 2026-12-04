@@ -1,0 +1,62 @@
+# HFP 3.0 Reference Schema: Profile S Fixed-Address + Profile M MPU Module ABI (TOML format)
+kind = "mod_abi"
+name = "resident_v1"
+magic = 0x4E444142
+abi_major = 1
+abi_minor = 0
+fixed_addr = 0x0800BF00
+
+[[capabilities]]
+name = "ENERGY_READ"
+bit = 0
+doc = "Read finalized legal-metrology energy counters"
+
+[[capabilities]]
+name = "STORAGE_KV_RW"
+bit = 1
+doc = "Read/write module-scoped KV namespace"
+
+[[capabilities]]
+name = "TELEMETRY_TX"
+bit = 2
+doc = "Enqueue uplink telemetry frames"
+
+[[methods]]
+slot = 0
+name = "energy_read_kwh_x100"
+ret = "i32"
+required_caps = ["ENERGY_READ"]
+doc = "Read tariff energy counter as pure POD scalar"
+
+[[methods.params]]
+name = "direction"
+type = "u8"
+
+[[methods.params]]
+name = "tariff"
+type = "u8"
+
+[[methods.params]]
+name = "out_val"
+type = "mut_pod_ptr"
+pod_type = "nd_energy_sample_t"
+
+[[methods]]
+slot = 1
+name = "telemetry_send"
+ret = "i32"
+required_caps = ["TELEMETRY_TX"]
+doc = "Send bounded payload (ptr+len validated against MPU slot bounds)"
+
+[[methods.params]]
+name = "channel"
+type = "u16"
+
+[[methods.params]]
+name = "payload"
+type = "const_buf_ptr"
+len_param = "payload_len"
+
+[[methods.params]]
+name = "payload_len"
+type = "u16"

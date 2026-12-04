@@ -240,6 +240,23 @@ dependencies = [
 ]
 
 [[package]]
+name = "hx"
+version = "0.1.0"
+dependencies = [
+ "clap",
+ "md5",
+ "protocol-schema",
+ "regex",
+ "serde",
+ "serde_json",
+ "shlex",
+ "tempfile",
+ "trycmd",
+ "util-rs",
+ "validate-rs",
+]
+
+[[package]]
 name = "indexmap"
 version = "2.14.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -320,6 +337,15 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "985e7ec9bb745e6ce6535b544d84d6cd6f7ad8bd711c398938ae983b91a766d9"
 dependencies = [
  "unicode-ident",
+]
+
+[[package]]
+name = "protocol-schema"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "toml_edit",
 ]
 
 [[package]]
@@ -639,22 +665,6 @@ checksum = "b42e295b7452c4604982280d8586001fcad9b8b201cac67bca9771e7a7475403"
 dependencies = [
  "same-file",
  "winapi-util",
-]
-
-[[package]]
-name = "west"
-version = "0.1.0"
-dependencies = [
- "clap",
- "md5",
- "regex",
- "serde",
- "serde_json",
- "shlex",
- "tempfile",
- "trycmd",
- "util-rs",
- "validate-rs",
 ]
 
 [[package]]
