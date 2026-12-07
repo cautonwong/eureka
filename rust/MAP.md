@@ -42,6 +42,7 @@ See [DECISIONS.md](DECISIONS.md):
 | 3 | `rust/app` (commands wave 3) | `topdir`, `config`, `list`, `manifest`, `help`, `selfupdate`, aliases | `done` | Rust implementation |
 | 4 | `rust/app` (commands wave 4) | `init`, `update`, `status`, `diff`, `forall`, `grep`, `compare` | `done` | 46/46 replay plus live git E2E tests |
 | 5 | `rust-anything app lift` + bridge | Rust binary, extension bridge | `done` | Built-ins are Rust; extension commands run the original Python west |
+| 6 | `rust/protocol-schema` + `hx schema` | HFP 3.0 single-source schema compiler (`protocol`/`persistence`/`ipc_pod`/`mod_abi`), single binary `hx`/`hx.exe` | `done` | Cortex-M0 10B SoA Flash tables, `validate`/`gen`/`verify`/`inspect`/`self-check`; preserves 46/46 `west` 1.5.99 CLI replay |
 
 ## Known gaps
 

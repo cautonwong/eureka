@@ -1,0 +1,36 @@
+# EdgeC Reference Schema: IEMS Modbus Point Mapping
+kind: edge_point_mapping
+name: iems_modbus_map
+prefix: iems_mb
+protocol: modbus
+schema_version: 1
+points:
+  - handle: 1002
+    name: bms_soc_pct
+    value_type: F64
+    access: RO
+    scale: 0.1
+    offset: 0.0
+    deadband: 0.2
+    address:
+      unit_id: 2
+      fc: 4
+      addr: 30001
+      reg_type: U16
+      count: 1
+    doc: "BMS state of charge (%)"
+  - handle: 1001
+    name: pcs_active_power_kw
+    value_type: F64
+    access: CONTROL
+    scale: 0.1
+    offset: 0.0
+    deadband: 0.05
+    address:
+      unit_id: 1
+      fc: 3
+      addr: 40001
+      reg_type: I16
+      count: 1
+    control_route: CMD_ACTION_CONTROL
+    doc: "PCS total active power setpoint"

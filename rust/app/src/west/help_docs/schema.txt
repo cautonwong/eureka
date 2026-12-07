@@ -1,0 +1,21 @@
+usage: hx schema [-h] <subcommand> [options]
+
+Compile, validate, verify, and inspect unified MCU (HFP 3.0) and Linux Edge
+(EdgeC v2.3) single-source schemas: protocol (10B SoA), persistence, ipc_pod,
+mod_abi, edge_698_registry, and edge_point_mapping.
+
+subcommands:
+  validate <path>...              validate YAML/TOML/JSON schema files or directories
+  gen <path>... -o <dir>          generate deterministic C11 headers (10B SoA Flash tables,
+                                  persistence offsetof/golden vectors, IPC POD, mod_abi)
+  verify <path>... -o <dir>       verify generated headers in <dir> match schemas byte-for-byte
+                                  (pass --strict-stale to fail on extra files)
+  inspect <path>... [--json]      print Cortex-M0 ROM/RAM budgets, struct layouts, and CRC32s
+  self-check                      run built-in positive and negative invariant fixtures
+  hfp-bundle <validate|gen|verify> [--schemas <dir>] [--root <dir>]
+             [--object-gen <dir>] [--idis-gen <dir>] [--strict-stale]
+                                  validate, generate, or verify the 7-file HFP 3.0 meter bundle
+                                  and 3 auxiliary .inc tables (auto-detects profile or legacy paths)
+
+optional arguments:
+  -h, --help                      show this help message and exit

@@ -1,0 +1,53 @@
+# HFP 3.0 Reference Schema: Power-Fail Brownout Delta (exact 128 B, <= 50% BOARD_HOLDUP_MS)
+kind: persistence
+name: brownout_delta
+c_type: brownout_delta_t
+magic: 0x42524E31
+version: 1
+endian: little
+max_bytes: 128
+exact_bytes: 128
+board_holdup_ms: 40
+page_size_bytes: 64
+page_write_ms: 5
+fields:
+  - name: magic_ver
+    type: u32
+    doc: "Magic + schema version tag"
+  - name: gen_seq
+    type: u32
+    doc: "Monotonic dual-slot generation counter"
+  - name: fwd_pulses
+    type: u16
+    count: 13
+    doc: "Forward active tariff + total delta pulses"
+  - name: rev_pulses
+    type: u16
+    count: 13
+    doc: "Reverse active tariff + total delta pulses"
+  - name: reserved_align
+    type: u32
+    doc: "Explicit 8-byte alignment padding before u64 fields (zero hidden holes)"
+  - name: flags_tariff
+    type: u64
+    doc: "Active tariff, relay latched state, and brownout flags"
+  - name: power_ts
+    type: u64
+    doc: "LSE LPTIM monotonic power-fail timestamp (ms)"
+  - name: tail_rsv
+    type: u8
+    count: 44
+    doc: "Reserved zero-filled tail"
+  - name: crc32
+    type: u32
+    doc: "IEEE 802.3 CRC32 over preceding 124 bytes"
+golden_vectors:
+  - name: nominal_power_fail
+    auto_crc32_field: crc32
+    values:
+      magic_ver: 0x42524E31
+      gen_seq: 42
+      fwd_pulses: [100, 25, 75]
+      rev_pulses: [4, 4]
+      flags_tariff: 0x0000000100000003
+      power_ts: 1733270400000

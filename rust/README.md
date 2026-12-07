@@ -13,7 +13,7 @@ cargo fmt --manifest-path rust/app/Cargo.toml --check
 cargo clippy --manifest-path rust/app/Cargo.toml --all-targets -- -D warnings
 ```
 
-The release binary is `rust/app/target/release/west`.
+The release binary is `rust/app/target/release/hx` (`rust/app/target/release/hx.exe` on Windows).
 
 ## Extension commands
 
@@ -29,7 +29,7 @@ This path needs the Python dependencies that west declares in `pyproject.toml`.
 
 ## Tests
 
-`rust/app-cases/` holds the recorded CLI cases. `tests/app_cases.rs` runs them with trycmd against an isolated, empty config. `tests/e2e_git_commands.rs` builds real local git repositories and exercises `init`, `update`, transitive imports, `list`, `diff`, `status`, `compare`, `forall`, `grep`, and `config`.
+`rust/app-cases/` holds the recorded CLI cases. `tests/app_cases.rs` runs them with trycmd against `hx` using an isolated, empty config. `tests/e2e_git_commands.rs` builds real local git repositories and exercises `init`, `update`, transitive imports, `list`, `diff`, `status`, `compare`, `forall`, `grep`, and `config`. `tests/schema_cli.rs` exercises `hx schema` (`validate`, `gen`, `verify`, `inspect`, `self-check`), and `rust/protocol-schema/tests/schema_engine.rs` compiles generated C11 headers under host `gcc` and Cortex-M0 `arm-none-eabi-gcc`.
 
 ## Known gaps
 
