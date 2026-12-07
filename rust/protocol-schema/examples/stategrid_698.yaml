@@ -1,0 +1,64 @@
+# HFP 3.0 Reference Schema: State Grid DL/T 698.45 (SoA 10B/object Flash table)
+kind: protocol
+name: stategrid_698
+prefix: sg698
+protocol: dl698
+schema_version: 1
+objects:
+  - key: 0x00100201
+    kind: ENERGY
+    wire_type: AXDR_U32
+    perm: [R]
+    sec_level: 1
+    sub_id: 1
+    arg_or_fn: 0
+    doc: "Forward active energy tariff 1 (0.01 kWh)"
+  - key: 0x00100200
+    kind: ENERGY
+    wire_type: AXDR_U32
+    perm: [R]
+    sec_level: 1
+    sub_id: 0
+    arg_or_fn: 0
+    doc: "Forward active total energy (0.01 kWh)"
+  - key: 0x00200200
+    kind: ENERGY
+    wire_type: AXDR_U32
+    perm: [R]
+    sec_level: 1
+    sub_id: 16
+    arg_or_fn: 0
+    doc: "Reverse active total energy (0.01 kWh)"
+  - key: 0x10100200
+    kind: DEMAND
+    wire_type: AXDR_U32
+    perm: [R]
+    sec_level: 1
+    sub_id: 0
+    arg_or_fn: 0
+    doc: "Forward active max demand total"
+  - key: 0x20000200
+    kind: INSTANT
+    wire_type: AXDR_U16
+    perm: [R]
+    sec_level: 0
+    sub_id: 0
+    arg_or_fn: 1
+    doc: "Phase A RMS voltage (0.1 V)"
+  - key: 0x40010200
+    kind: PARAM_U32
+    wire_type: AXDR_U32
+    perm: [R, W]
+    ir_gate: true
+    sec_level: 3
+    sub_id: 4
+    bounds: { min: 1, max: 60 }
+    doc: "Demand sliding window period in minutes"
+  - key: 0x50040200
+    kind: CUSTOM
+    wire_type: CUSTOM
+    perm: [R]
+    sec_level: 1
+    sub_id: 0
+    custom_handler: sg698_handle_daily_freeze_rsd
+    doc: "Daily freeze record retrieval (RSD)"

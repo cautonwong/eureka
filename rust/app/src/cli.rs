@@ -39,6 +39,7 @@ pub fn command() -> Command {
         .subcommand(passthrough_subcommand("list"))
         .subcommand(passthrough_subcommand("ls-mod"))
         .subcommand(passthrough_subcommand("manifest"))
+        .subcommand(passthrough_subcommand("schema"))
         .subcommand(passthrough_subcommand("status"))
         .subcommand(passthrough_subcommand("topdir"))
         .subcommand(passthrough_subcommand("update"))

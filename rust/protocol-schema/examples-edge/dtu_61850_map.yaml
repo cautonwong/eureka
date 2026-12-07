@@ -1,0 +1,28 @@
+# EdgeC Reference Schema: DTU IEC 61850 MMS Point Mapping
+kind: edge_point_mapping
+name: dtu_61850_map
+prefix: dtu_mms
+protocol: iec61850_mms
+schema_version: 1
+points:
+  - handle: 3001
+    name: mmxu1_tot_w
+    value_type: F64
+    access: RO
+    scale: 1.0
+    offset: 0.0
+    deadband: 1.0
+    address:
+      mms_ref: "LD0/MMXU1.TotW.mag.f"
+    doc: "Total active power measurement"
+  - handle: 3002
+    name: xcbr1_pos_ctl
+    value_type: BOOL
+    access: CONTROL
+    scale: 1.0
+    offset: 0.0
+    deadband: 0.0
+    address:
+      mms_ref: "LD0/XCBR1.Pos.Oper.ctlVal"
+    control_route: CMD_MMS_XCBR_OPER
+    doc: "Circuit breaker operate control"

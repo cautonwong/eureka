@@ -3,6 +3,7 @@ pub mod forall_grep;
 pub mod init_cmd;
 pub mod list_cmd;
 pub mod manifest_cmd;
+pub mod schema_cmd;
 pub mod status_diff_compare;
 pub mod topdir;
 pub mod update_cmd;
@@ -169,6 +170,7 @@ fn dispatch_command(
         "forall" => forall_grep::run_forall(ctx, cmd_args),
         "grep" => forall_grep::run_grep(ctx, cmd_args),
         "selfupdate" => forall_grep::run_selfupdate(ctx, cmd_args),
+        "schema" => schema_cmd::run(ctx, cmd_args),
         "help" => run_help(ctx, cmd_args),
         other => {
             // Check aliases from config `[alias]`

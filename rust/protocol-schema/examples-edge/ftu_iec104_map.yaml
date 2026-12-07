@@ -1,0 +1,32 @@
+# EdgeC Reference Schema: FTU IEC 60870-5-104 Point Mapping
+kind: edge_point_mapping
+name: ftu_iec104_map
+prefix: ftu_104
+protocol: iec104
+schema_version: 1
+points:
+  - handle: 2001
+    name: feeder_ia_amps
+    value_type: F64
+    access: RO
+    scale: 1.0
+    offset: 0.0
+    deadband: 0.5
+    address:
+      ioa: 16385
+      asdu_type: 13
+      sbo: false
+    doc: "Feeder phase A current"
+  - handle: 2002
+    name: breaker_cmd
+    value_type: BOOL
+    access: CONTROL
+    scale: 1.0
+    offset: 0.0
+    deadband: 0.0
+    address:
+      ioa: 24577
+      asdu_type: 45
+      sbo: true
+    control_route: CMD_BREAKER_SBO
+    doc: "Breaker select-before-operate command"

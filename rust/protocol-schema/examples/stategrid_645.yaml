@@ -1,0 +1,32 @@
+# HFP 3.0 Reference Schema: State Grid DL/T 645-2007
+kind: protocol
+name: stategrid_645
+prefix: sg645
+protocol: dl645
+schema_version: 1
+objects:
+  - key: 0x00010000
+    kind: ENERGY
+    wire_type: BCD4
+    perm: [R]
+    sec_level: 0
+    sub_id: 0
+    arg_or_fn: 0
+    doc: "Forward active total energy (BCD4)"
+  - key: 0x02010100
+    kind: INSTANT
+    wire_type: BCD2
+    perm: [R]
+    sec_level: 0
+    sub_id: 0
+    arg_or_fn: 1
+    doc: "Phase A voltage (0.1 V BCD2)"
+  - key: 0x04000101
+    kind: CLOCK
+    wire_type: BCD4
+    perm: [R, W]
+    ir_gate: true
+    sec_level: 2
+    sub_id: 0
+    arg_or_fn: 0
+    doc: "Meter date YYMMDDWW"
