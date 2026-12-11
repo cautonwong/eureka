@@ -4,6 +4,7 @@ pub mod edge_point;
 pub mod error;
 pub mod ipc;
 pub mod mod_abi;
+pub mod parameter_table;
 pub mod persistence;
 pub mod protocol;
 pub mod types;

@@ -6,6 +6,9 @@ use crate::domain::edge_point::{EdgeAccess, EdgePointMappingSchema, PointAddress
 use crate::domain::error::SchemaDiagnostics;
 use crate::domain::ipc::IpcPodSchema;
 use crate::domain::mod_abi::{AbiParamType, ModAbiSchema};
+use crate::domain::parameter_table::{
+    IdRange, PARAM_ID_DOMAIN, ParameterMerge, ParameterRole, ParameterTableSchema,
+};
 use crate::domain::persistence::PersistenceSchema;
 use crate::domain::protocol::{ObjKind, ProtocolSchema};
 use crate::domain::types::{PodField, ScalarType, is_valid_c_ident, looks_like_raw_pointer};
@@ -20,6 +23,7 @@ pub fn validate_document(source: &str, doc: &SchemaDocument) -> SchemaDiagnostic
         SchemaDocument::ModAbi(m) => validate_mod_abi(source, m, &mut diag),
         SchemaDocument::Edge698Registry(r) => validate_edge_698(source, r, &mut diag),
         SchemaDocument::EdgePointMapping(m) => validate_edge_point(source, m, &mut diag),
+        SchemaDocument::ParameterTable(p) => validate_parameter_table(source, p, &mut diag),
     }
     diag
 }
@@ -913,6 +917,213 @@ fn validate_edge_point(source: &str, m: &EdgePointMappingSchema, diag: &mut Sche
                 }
             }
             PointAddress::ZcTopic { .. } => {}
+        }
+    }
+}
+
+fn validate_parameter_table(source: &str, p: &ParameterTableSchema, diag: &mut SchemaDiagnostics) {
+    if !is_valid_c_ident(&p.name)
+        || !is_valid_c_ident(&p.prefix)
+        || !is_valid_c_ident(&p.legacy_symbol)
+    {
+        diag.push(
+            source,
+            "PARAM_IDENT",
+            format!(
+                "parameter_table name `{}`, prefix `{}` and legacy_symbol `{}` must be valid C11 identifiers",
+                p.name, p.prefix, p.legacy_symbol
+            ),
+        );
+    }
+    if p.entries.is_empty() {
+        diag.push(
+            source,
+            "PARAM_EMPTY",
+            "parameter_table must define at least one entry",
+        );
+        return;
+    }
+    if p.capacity == 0 || p.capacity > PARAM_ID_DOMAIN {
+        diag.push(
+            source,
+            "PARAM_CAPACITY",
+            format!("capacity {} must be in 1..={PARAM_ID_DOMAIN}", p.capacity),
+        );
+    }
+
+    match p.role {
+        ParameterRole::Profile => {
+            if p.merges_into.is_some() {
+                diag.push(
+                    source,
+                    "PARAM_MERGE_ROLE",
+                    "profile table must not set `merges_into`; only a customer fragment does",
+                );
+            }
+            if p.merge != ParameterMerge::Append {
+                diag.push(
+                    source,
+                    "PARAM_MERGE_ROLE",
+                    "profile table must not declare `merge: override`; the rule belongs to the customer fragment",
+                );
+            }
+        }
+        ParameterRole::Customer => match p.merges_into.as_deref() {
+            None => diag.push(
+                source,
+                "PARAM_FRAGMENT_TARGET",
+                "customer fragment must set `merges_into` to the profile table name",
+            ),
+            Some(target) if !is_valid_c_ident(target) => diag.push(
+                source,
+                "PARAM_FRAGMENT_TARGET",
+                format!("customer fragment `merges_into` target `{target}` is not a valid C11 identifier"),
+            ),
+            Some(target) if target == p.name => diag.push(
+                source,
+                "PARAM_FRAGMENT_TARGET",
+                "customer fragment cannot merge into itself",
+            ),
+            Some(_) => {}
+        },
+    }
+
+    let mut spans: Vec<(IdRange, usize)> = Vec::with_capacity(p.entries.len());
+    for (idx, entry) in p.entries.iter().enumerate() {
+        if entry.range.first > entry.range.last {
+            diag.push(
+                source,
+                "PARAM_ID_ORDER",
+                format!(
+                    "entries[{idx}] ids first 0x{:04X} > last 0x{:04X}",
+                    entry.range.first, entry.range.last
+                ),
+            );
+            continue;
+        }
+        if entry.size == 0 {
+            diag.push(
+                source,
+                "PARAM_SIZE",
+                format!("entries[{idx}] size must be >= 1 byte"),
+            );
+        }
+        if entry.repeat == 0 {
+            diag.push(
+                source,
+                "PARAM_REPEAT",
+                format!("entries[{idx}] repeat must be >= 1"),
+            );
+        }
+        if let Some(symbol) = &entry.default_symbol
+            && !is_valid_c_ident(symbol)
+        {
+            diag.push(
+                source,
+                "PARAM_DEFAULT_IDENT",
+                format!("entries[{idx}] default symbol `{symbol}` is not a valid C11 identifier"),
+            );
+        }
+        let span = u64::from(entry.range.count().saturating_sub(1)) * u64::from(entry.size);
+        if u64::from(entry.addr) + span > u64::from(u32::MAX) {
+            diag.push(
+                source,
+                "PARAM_ADDR_OVERFLOW",
+                format!(
+                    "entries[{idx}] addr 0x{:08X} + {} ids * {} B overflows uint32_t",
+                    entry.addr,
+                    entry.range.count(),
+                    entry.size
+                ),
+            );
+        }
+        if u64::from(entry.offset) + span > u64::from(u32::MAX) {
+            diag.push(
+                source,
+                "PARAM_OFFSET_OVERFLOW",
+                format!(
+                    "entries[{idx}] offset 0x{:08X} + {} ids * {} B overflows uint32_t",
+                    entry.offset,
+                    entry.range.count(),
+                    entry.size
+                ),
+            );
+        }
+        spans.push((entry.range, idx));
+    }
+
+    spans.sort_by_key(|(range, idx)| (range.first, range.last, *idx));
+    for pair in spans.windows(2) {
+        let (left, left_idx) = pair[0];
+        let (right, right_idx) = pair[1];
+        if !left.overlaps(right) {
+            continue;
+        }
+        if left == right {
+            diag.push(
+                source,
+                "PARAM_DUPLICATE_ID",
+                format!(
+                    "duplicate ids 0x{:04X}..0x{:04X} between entries[{left_idx}] and entries[{right_idx}]",
+                    left.first, left.last
+                ),
+            );
+        } else {
+            diag.push(
+                source,
+                "PARAM_ID_OVERLAP",
+                format!(
+                    "overlapping ids between entries[{left_idx}] 0x{:04X}..0x{:04X} and entries[{right_idx}] 0x{:04X}..0x{:04X}",
+                    left.first, left.last, right.first, right.last
+                ),
+            );
+        }
+    }
+
+    let total = p.id_count();
+    if total > u64::from(p.capacity) {
+        diag.push(
+            source,
+            "PARAM_CAPACITY",
+            format!(
+                "table covers {total} ids, exceeding capacity {}",
+                p.capacity
+            ),
+        );
+    }
+
+    let mut init: Vec<(IdRange, usize)> = p
+        .init_direct
+        .iter()
+        .copied()
+        .enumerate()
+        .map(|(idx, range)| (range, idx))
+        .collect();
+    for (range, idx) in &init {
+        if range.first > range.last {
+            diag.push(
+                source,
+                "PARAM_INIT_ORDER",
+                format!(
+                    "init_direct[{idx}] first 0x{:04X} > last 0x{:04X}",
+                    range.first, range.last
+                ),
+            );
+        }
+    }
+    init.sort_by_key(|(range, idx)| (range.first, range.last, *idx));
+    for pair in init.windows(2) {
+        let (left, left_idx) = pair[0];
+        let (right, right_idx) = pair[1];
+        if left.overlaps(right) {
+            diag.push(
+                source,
+                "PARAM_INIT_OVERLAP",
+                format!(
+                    "init_direct[{left_idx}] 0x{:04X}..0x{:04X} overlaps init_direct[{right_idx}] 0x{:04X}..0x{:04X}",
+                    left.first, left.last, right.first, right.last
+                ),
+            );
         }
     }
 }

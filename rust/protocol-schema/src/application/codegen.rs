@@ -1,13 +1,15 @@
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 use std::path::PathBuf;
 
+use crate::application::parameter_table::compose_parameter_tables;
 use crate::domain::document::SchemaDocument;
 use crate::domain::edge_698::{Edge698Object, Edge698RegistrySchema};
 use crate::domain::edge_point::EdgePointMappingSchema;
 use crate::domain::error::SchemaError;
 use crate::domain::ipc::IpcPodSchema;
 use crate::domain::mod_abi::ModAbiSchema;
+use crate::domain::parameter_table::{ParameterEntry, ParameterRole, ParameterTableSchema};
 use crate::domain::persistence::PersistenceSchema;
 use crate::domain::protocol::{ObjKind, ProtocolSchema};
 use crate::domain::types::Endian;
@@ -37,9 +39,19 @@ pub fn generate_all(schemas: &[LoadedSchema]) -> Result<Vec<GeneratedArtifact>, 
 
 /// Generate artifacts per module so lock entries and diagnostics can name the owner.
 pub fn generate_all_grouped(schemas: &[LoadedSchema]) -> Result<Vec<ModuleArtifacts>, SchemaError> {
+    let composed = compose_parameter_tables(schemas)?;
     let mut groups: BTreeMap<Option<String>, Vec<GeneratedArtifact>> = BTreeMap::new();
-    for loaded in schemas {
-        let artifacts = generate_one(loaded)?;
+    for (idx, loaded) in schemas.iter().enumerate() {
+        let artifacts = match &loaded.document {
+            SchemaDocument::ParameterTable(table) if table.role == ParameterRole::Customer => {
+                Vec::new()
+            }
+            SchemaDocument::ParameterTable(table) => {
+                let merged = composed.get(&idx).map(|c| &c.table).unwrap_or(table);
+                vec![generate_parameter_table_header(merged)]
+            }
+            _ => generate_one(loaded)?,
+        };
         groups
             .entry(loaded.module.clone())
             .or_default()
@@ -146,6 +158,17 @@ pub fn generate_one(loaded: &LoadedSchema) -> Result<Vec<GeneratedArtifact>, Sch
         SchemaDocument::ModAbi(m) => Ok(vec![generate_mod_abi_header(m)]),
         SchemaDocument::Edge698Registry(r) => Ok(generate_edge_698_headers(r)),
         SchemaDocument::EdgePointMapping(m) => Ok(vec![generate_edge_point_header(m)]),
+        SchemaDocument::ParameterTable(p) => match p.role {
+            ParameterRole::Profile => Ok(vec![generate_parameter_table_header(p)]),
+            ParameterRole::Customer => Err(SchemaError::new(
+                loaded.display_source(),
+                "PARAM_FRAGMENT_UNMERGED",
+                format!(
+                    "customer fragment `{}` cannot be generated alone; run generation over its profile as well",
+                    p.name
+                ),
+            )),
+        },
     }
 }
 
@@ -1478,6 +1501,248 @@ fn generate_edge_point_header(m: &EdgePointMappingSchema) -> GeneratedArtifact {
     s.push_str("        if (cur < handle) {\n            lo = mid + 1u;\n        } else {\n            hi = mid;\n        }\n");
     s.push_str("    }\n    return NULL;\n}\n\n");
 
+    s.push_str("#ifdef __cplusplus\n}\n#endif\n\n");
+    let _ = writeln!(s, "#endif /* {guard} */");
+
+    GeneratedArtifact {
+        relative_path: PathBuf::from(format!("{stem}.h")),
+        content: s,
+    }
+}
+
+/// Emit the range-keyed composite parameter table.
+///
+/// The primary table stores `(return_code, addr, size, offset)` per id range,
+/// never one row per id. Default-data symbols and direct-init ranges live in
+/// side tables. The legacy four-field `<legacy_symbol>[]` view is emitted in
+/// the exact textual shape `tools/checks/check_param_tables.py` parses
+/// (`{ first_id, repeat, size, data }`, literals without C suffixes).
+fn generate_parameter_table_header(p: &ParameterTableSchema) -> GeneratedArtifact {
+    let stem = format!("{}_param_table", p.name);
+    let guard = guard_name(&stem);
+    let pfx = &p.prefix;
+    let pfx_up = pfx.to_ascii_uppercase();
+    let rows = p.sorted_entries();
+    let defaults: Vec<&ParameterEntry> = rows
+        .iter()
+        .copied()
+        .filter(|entry| entry.default_symbol.is_some())
+        .collect();
+    let symbols: BTreeSet<&str> = defaults
+        .iter()
+        .filter_map(|entry| entry.default_symbol.as_deref())
+        .collect();
+    let init = p.sorted_init_direct();
+    let row_count = rows.len();
+    let default_count = defaults.len();
+    let init_count = init.len();
+    let legacy = &p.legacy_symbol;
+
+    let mut s = String::new();
+    s.push_str(BANNER);
+    let _ = writeln!(s, "#ifndef {guard}");
+    let _ = writeln!(s, "#define {guard}\n");
+    s.push_str("#include <stddef.h>\n#include <stdint.h>\n\n");
+    s.push_str("#ifdef __cplusplus\nextern \"C\" {\n#endif\n\n");
+
+    s.push_str("#ifndef ND_PARAM_TABLE_TYPES_DEFINED\n#define ND_PARAM_TABLE_TYPES_DEFINED\n\n");
+    s.push_str(
+        "/* One range: for id in [first_id, last_id] the returned tuple is\n *   return_code, addr + (id - first_id) * size, size, offset + (id - first_id) * size\n * `offset` is the precomputed range base, so lookup never scans ids.\n */\n",
+    );
+    s.push_str("typedef struct {\n");
+    s.push_str("    uint32_t addr;\n");
+    s.push_str("    uint32_t size;\n");
+    s.push_str("    uint32_t offset;\n");
+    s.push_str("    int32_t  return_code;\n");
+    s.push_str("    uint16_t first_id;\n");
+    s.push_str("    uint16_t last_id;\n");
+    s.push_str("} nd_param_range_t;\n\n");
+    s.push_str("typedef struct {\n");
+    s.push_str("    uint16_t first_id;\n");
+    s.push_str("    uint16_t last_id;\n");
+    s.push_str("    uint32_t size;\n");
+    s.push_str("    const uint8_t *data;\n");
+    s.push_str("} nd_param_default_t;\n\n");
+    s.push_str("typedef struct {\n");
+    s.push_str("    uint16_t first_id;\n");
+    s.push_str("    uint16_t last_id;\n");
+    s.push_str("} nd_param_init_range_t;\n\n");
+    s.push_str("typedef struct {\n");
+    s.push_str("    int32_t  return_code;\n");
+    s.push_str("    uint32_t addr;\n");
+    s.push_str("    uint32_t size;\n");
+    s.push_str("    uint32_t offset;\n");
+    s.push_str("} nd_param_info_t;\n\n");
+    s.push_str("#endif /* ND_PARAM_TABLE_TYPES_DEFINED */\n\n");
+    s.push_str(
+        "_Static_assert(sizeof(nd_param_range_t) == 20u, \"parameter range row must be 20 bytes\");\n",
+    );
+    s.push_str(
+        "_Static_assert(_Alignof(nd_param_range_t) == 4u, \"parameter range row must be 4-byte aligned\");\n",
+    );
+    s.push_str(
+        "_Static_assert(sizeof(nd_param_info_t) == 16u, \"parameter info tuple must be 16 bytes\");\n\n",
+    );
+
+    s.push_str("#ifndef ND_PARAMETER_ITEM_T_DEFINED\n#define ND_PARAMETER_ITEM_T_DEFINED\n");
+    s.push_str("typedef struct {\n");
+    s.push_str("    uint16_t paramerer_index;\n");
+    s.push_str("    uint16_t same;\n");
+    s.push_str("    uint16_t len;\n");
+    s.push_str("    const uint8_t *data;\n");
+    s.push_str("} parameter_item_t;\n#endif /* ND_PARAMETER_ITEM_T_DEFINED */\n\n");
+
+    let _ = writeln!(s, "#define ND_{pfx_up}_PARAM_RANGE_COUNT  ({row_count}u)");
+    let _ = writeln!(
+        s,
+        "#define ND_{pfx_up}_PARAM_ID_CAPACITY  ({}u)",
+        p.capacity
+    );
+    let _ = writeln!(
+        s,
+        "#define ND_{pfx_up}_PARAM_ID_COUNT     ({}u)",
+        p.id_count()
+    );
+    let _ = writeln!(
+        s,
+        "#define ND_{pfx_up}_PARAM_DEFAULT_COUNT ({default_count}u)"
+    );
+    let _ = writeln!(
+        s,
+        "#define ND_{pfx_up}_PARAM_INIT_COUNT    ({init_count}u)\n"
+    );
+
+    if !symbols.is_empty() {
+        s.push_str("/* Default-data side table symbols (sorted, defined by the profile). */\n");
+        for symbol in &symbols {
+            let _ = writeln!(s, "extern const uint8_t {symbol}[];");
+        }
+        s.push('\n');
+    }
+
+    s.push_str(
+        "/* Primary range table: (return_code, addr, size, offset) with precomputed range base. */\n",
+    );
+    let _ = writeln!(
+        s,
+        "static const nd_param_range_t k_{pfx}_param_ranges[{row_count}] = {{"
+    );
+    for entry in &rows {
+        let _ = writeln!(
+            s,
+            "    {{ 0x{:08X}u, {}u, 0x{:08X}u, {}, 0x{:04X}u, 0x{:04X}u }}, /* ids 0x{:04X}..0x{:04X} */",
+            entry.addr,
+            entry.size,
+            entry.offset,
+            entry.return_code,
+            entry.range.first,
+            entry.range.last,
+            entry.range.first,
+            entry.range.last
+        );
+    }
+    s.push_str("};\n\n");
+    let _ = writeln!(
+        s,
+        "_Static_assert(sizeof(k_{pfx}_param_ranges) / sizeof(k_{pfx}_param_ranges[0]) == ND_{pfx_up}_PARAM_RANGE_COUNT, \"parameter range count drift\");\n"
+    );
+
+    if default_count > 0 {
+        s.push_str("/* Default-data side table: one row per range carrying an init symbol. */\n");
+        let _ = writeln!(
+            s,
+            "static const nd_param_default_t k_{pfx}_param_defaults[{default_count}] = {{"
+        );
+        for entry in &defaults {
+            let symbol = entry.default_symbol.as_deref().unwrap_or("0");
+            let _ = writeln!(
+                s,
+                "    {{ 0x{:04X}u, 0x{:04X}u, {}u, {symbol} }},",
+                entry.range.first, entry.range.last, entry.size
+            );
+        }
+        s.push_str("};\n\n");
+    }
+
+    if init_count > 0 {
+        s.push_str(
+            "/* Direct-copy init ranges; every other default follows the prefix/repeat rule. */\n",
+        );
+        let _ = writeln!(
+            s,
+            "static const nd_param_init_range_t k_{pfx}_param_init_ranges[{init_count}] = {{"
+        );
+        for range in &init {
+            let _ = writeln!(
+                s,
+                "    {{ 0x{:04X}u, 0x{:04X}u }},",
+                range.first, range.last
+            );
+        }
+        s.push_str("};\n\n");
+    }
+
+    let _ = writeln!(
+        s,
+        "/* Legacy four-field view, parsed by tools/checks/check_param_tables.py.\n * Literals are intentionally free of C suffixes so the checker resolves them.\n */\nconst parameter_item_t {legacy}[{row_count}] = {{"
+    );
+    for entry in &rows {
+        let data = entry.default_symbol.as_deref().unwrap_or("0");
+        let _ = writeln!(
+            s,
+            "    {{ 0x{:04X}, {}, {}, {} }},",
+            entry.range.first, entry.repeat, entry.size, data
+        );
+    }
+    s.push_str("};\n\n");
+    let _ = writeln!(
+        s,
+        "_Static_assert(sizeof({legacy}) / sizeof({legacy}[0]) == ND_{pfx_up}_PARAM_RANGE_COUNT, \"legacy parameter view count drift\");\n"
+    );
+
+    let _ = writeln!(s, "static inline int nd_{pfx}_param_find(uint16_t id) {{");
+    s.push_str("    size_t lo = 0u;\n");
+    let _ = writeln!(s, "    size_t hi = ND_{pfx_up}_PARAM_RANGE_COUNT;");
+    s.push_str("    while (lo < hi) {\n");
+    s.push_str("        size_t mid = lo + ((hi - lo) >> 1u);\n");
+    let _ = writeln!(
+        s,
+        "        if (k_{pfx}_param_ranges[mid].last_id < id) {{\n            lo = mid + 1u;\n        }} else {{\n            hi = mid;\n        }}\n    }}"
+    );
+    let _ = writeln!(
+        s,
+        "    if (lo < ND_{pfx_up}_PARAM_RANGE_COUNT && k_{pfx}_param_ranges[lo].first_id <= id) {{\n        return (int)lo;\n    }}\n    return -1;\n}}\n"
+    );
+
+    let _ = writeln!(
+        s,
+        "static inline const nd_param_range_t *nd_{pfx}_param_range(uint16_t id) {{\n    int idx = nd_{pfx}_param_find(id);\n    return (idx >= 0) ? &k_{pfx}_param_ranges[(size_t)idx] : NULL;\n}}\n"
+    );
+
+    let _ = writeln!(
+        s,
+        "static inline int nd_{pfx}_param_lookup(uint16_t id, nd_param_info_t *out) {{\n    const nd_param_range_t *row = nd_{pfx}_param_range(id);\n    if (out != NULL) {{\n        out->return_code = -1;\n        out->addr = 0u;\n        out->size = 0u;\n        out->offset = 0u;\n    }}\n    if (row == NULL) {{\n        return -1;\n    }}\n    if (out != NULL) {{\n        uint32_t delta = (uint32_t)id - (uint32_t)row->first_id;\n        out->return_code = row->return_code;\n        out->addr = row->addr + delta * row->size;\n        out->size = row->size;\n        out->offset = row->offset + delta * row->size;\n    }}\n    return 0;\n}}\n"
+    );
+
+    let _ = writeln!(s, "static inline int nd_{pfx}_param_check(void) {{");
+    s.push_str("    size_t i;\n");
+    let _ = writeln!(
+        s,
+        "    if (ND_{pfx_up}_PARAM_RANGE_COUNT == 0u) {{\n        return -1;\n    }}\n    if (k_{pfx}_param_ranges[0].first_id > k_{pfx}_param_ranges[0].last_id) {{\n        return -1;\n    }}\n    for (i = 1u; i < ND_{pfx_up}_PARAM_RANGE_COUNT; ++i) {{\n        if (k_{pfx}_param_ranges[i].first_id <= k_{pfx}_param_ranges[i - 1u].last_id) {{\n            return -1;\n        }}\n        if (k_{pfx}_param_ranges[i].first_id > k_{pfx}_param_ranges[i].last_id) {{\n            return -1;\n        }}\n    }}"
+    );
+    if default_count > 0 {
+        let _ = writeln!(
+            s,
+            "    for (i = 1u; i < ND_{pfx_up}_PARAM_DEFAULT_COUNT; ++i) {{\n        if (k_{pfx}_param_defaults[i - 1u].first_id >= k_{pfx}_param_defaults[i].first_id) {{\n            return -1;\n        }}\n    }}"
+        );
+    }
+    if init_count > 0 {
+        let _ = writeln!(
+            s,
+            "    for (i = 1u; i < ND_{pfx_up}_PARAM_INIT_COUNT; ++i) {{\n        if (k_{pfx}_param_init_ranges[i - 1u].last_id >= k_{pfx}_param_init_ranges[i].first_id) {{\n            return -1;\n        }}\n    }}"
+        );
+    }
+    s.push_str("    return 0;\n}\n\n");
     s.push_str("#ifdef __cplusplus\n}\n#endif\n\n");
     let _ = writeln!(s, "#endif /* {guard} */");
 

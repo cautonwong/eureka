@@ -4,6 +4,7 @@ use crate::domain::edge_698::Edge698RegistrySchema;
 use crate::domain::edge_point::EdgePointMappingSchema;
 use crate::domain::ipc::IpcPodSchema;
 use crate::domain::mod_abi::ModAbiSchema;
+use crate::domain::parameter_table::ParameterTableSchema;
 use crate::domain::persistence::PersistenceSchema;
 use crate::domain::protocol::ProtocolSchema;
 
@@ -17,6 +18,7 @@ pub enum SchemaDocument {
     ModAbi(ModAbiSchema),
     Edge698Registry(Edge698RegistrySchema),
     EdgePointMapping(EdgePointMappingSchema),
+    ParameterTable(ParameterTableSchema),
 }
 
 impl SchemaDocument {
@@ -28,6 +30,7 @@ impl SchemaDocument {
             Self::ModAbi(m) => &m.name,
             Self::Edge698Registry(r) => &r.name,
             Self::EdgePointMapping(m) => &m.name,
+            Self::ParameterTable(p) => &p.name,
         }
     }
 
@@ -39,6 +42,7 @@ impl SchemaDocument {
             Self::ModAbi(_) => "mod_abi",
             Self::Edge698Registry(_) => "edge_698_registry",
             Self::EdgePointMapping(_) => "edge_point_mapping",
+            Self::ParameterTable(_) => "parameter_table",
         }
     }
 
@@ -51,6 +55,7 @@ impl SchemaDocument {
             Self::Protocol(p) => Some(&p.prefix),
             Self::Edge698Registry(r) => Some(&r.prefix),
             Self::EdgePointMapping(m) => Some(&m.prefix),
+            Self::ParameterTable(p) => Some(&p.prefix),
             Self::Persistence(_) | Self::IpcPod(_) | Self::ModAbi(_) => None,
         }
     }

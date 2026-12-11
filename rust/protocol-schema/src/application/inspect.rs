@@ -60,6 +60,18 @@ pub enum SchemaInspection {
         protocol: String,
         stats: EdgePointStats,
     },
+    ParameterTable {
+        source: String,
+        name: String,
+        prefix: String,
+        role: String,
+        merge: String,
+        range_rows: usize,
+        id_count: u64,
+        overridable_rows: usize,
+        default_rows: usize,
+        init_ranges: usize,
+    },
 }
 
 pub fn inspect_schemas(schemas: &[LoadedSchema]) -> Vec<SchemaInspection> {
@@ -115,6 +127,22 @@ pub fn inspect_schemas(schemas: &[LoadedSchema]) -> Vec<SchemaInspection> {
                 prefix: m.prefix.clone(),
                 protocol: m.protocol.as_str().to_string(),
                 stats: m.stats(),
+            },
+            SchemaDocument::ParameterTable(p) => SchemaInspection::ParameterTable {
+                source: loaded.display_source(),
+                name: p.name.clone(),
+                prefix: p.prefix.clone(),
+                role: p.role.as_str().to_string(),
+                merge: p.merge.as_str().to_string(),
+                range_rows: p.entries.len(),
+                id_count: p.id_count(),
+                overridable_rows: p.entries.iter().filter(|e| e.overridable).count(),
+                default_rows: p
+                    .entries
+                    .iter()
+                    .filter(|e| e.default_symbol.is_some())
+                    .count(),
+                init_ranges: p.init_direct.len(),
             },
         })
         .collect()
@@ -224,6 +252,22 @@ pub fn format_inspection_text(items: &[SchemaInspection]) -> String {
                     stats.control_count,
                     stats.forward_keys_bytes,
                     stats.reverse_index_bytes,
+                ));
+            }
+            SchemaInspection::ParameterTable {
+                source,
+                name,
+                prefix,
+                role,
+                merge,
+                range_rows,
+                id_count,
+                overridable_rows,
+                default_rows,
+                init_ranges,
+            } => {
+                out.push_str(&format!(
+                    "[parameter_table/{role}] {name} (prefix={prefix}, merge={merge}, {source})\n  range_rows={range_rows} ids={id_count} overridable={overridable_rows} defaults={default_rows} init_ranges={init_ranges} (range-keyed .rodata, 0 mutable globals)\n",
                 ));
             }
         }
