@@ -11,7 +11,7 @@ use std::collections::BTreeMap;
 use crate::domain::document::SchemaDocument;
 use crate::domain::error::SchemaError;
 use crate::domain::parameter_table::{
-    IdRange, ParameterEntry, ParameterMerge, ParameterRole, ParameterTableSchema,
+    IdRange, ParameterEntry, ParameterLayout, ParameterMerge, ParameterRole, ParameterTableSchema,
 };
 use crate::ports::LoadedSchema;
 
@@ -156,6 +156,10 @@ pub fn compose_parameter_tables(
         rows.sort_by_key(|row| (row.entry.range.first, row.entry.range.last));
         init.sort_by_key(|(range, _)| (range.first, range.last));
 
+        if profile.layout == ParameterLayout::Compact {
+            assign_compact_addrs(&mut rows, &base_source)?;
+        }
+
         let mut merged = (*profile).clone();
         merged.entries = rows.into_iter().map(|row| row.entry).collect();
         merged.init_direct = init.into_iter().map(|(range, _)| range).collect();
@@ -182,6 +186,36 @@ pub fn compose_parameter_tables(
     }
 
     Ok(composed)
+}
+
+/// Compact rows carry no declared `addr`: it is the prefix sum of every
+/// preceding row's `count*len + 2` bytes. The whole block must fit `uint16_t`.
+fn assign_compact_addrs(rows: &mut [Row], source: &str) -> Result<(), SchemaError> {
+    let mut running: u64 = 0;
+    for row in rows.iter_mut() {
+        let len = row.entry.item_len.filter(|len| *len >= 1).ok_or_else(|| {
+            SchemaError::new(
+                source,
+                "PARAM_COMPACT_LEN",
+                format!(
+                    "compact table row {} must declare len >= 1",
+                    ids_label(row.entry.range)
+                ),
+            )
+        })?;
+        row.entry.addr = u32::try_from(running).unwrap_or(u32::MAX);
+        running += u64::from(row.entry.range.count()) * u64::from(len) + 2;
+        if running > u64::from(u16::MAX) {
+            return Err(SchemaError::new(
+                source,
+                "PARAM_COMPACT_OVERFLOW",
+                format!(
+                    "compact parameter block is {running} bytes, exceeding uint16_t max (65535)"
+                ),
+            ));
+        }
+    }
+    Ok(())
 }
 
 fn apply_entry(

@@ -4,6 +4,36 @@ use serde::{Deserialize, Serialize};
 /// one row per id; a range row covers `last - first + 1` ids.
 pub const PARAM_ID_DOMAIN: u32 = 65_536;
 
+/// Row layout of a parameter table.
+///
+/// `Tuple` is the legacy per-id tuple model. `Compact` stores
+/// `(first, count, len, addr)` rows and derives `size`, `offset`, and
+/// `return_code` at lookup time, matching the hand-written firmware table.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum ParameterLayout {
+    #[default]
+    Tuple,
+    Compact,
+}
+
+impl ParameterLayout {
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::Tuple => "tuple",
+            Self::Compact => "compact",
+        }
+    }
+
+    pub fn parse(text: &str) -> Option<Self> {
+        match text.to_ascii_lowercase().as_str() {
+            "tuple" => Some(Self::Tuple),
+            "compact" => Some(Self::Compact),
+            _ => None,
+        }
+    }
+}
+
 /// A profile table is the base definition; a customer table is a fragment that
 /// is merged into exactly one profile before code generation.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -105,6 +135,9 @@ pub struct ParameterEntry {
     pub default_symbol: Option<String>,
     /// Prefix-init repeat count (`same` in the hand-written firmware table).
     pub repeat: u16,
+    /// Bytes per id for `layout: compact`; the tuple layout leaves it unset.
+    #[serde(default)]
+    pub item_len: Option<u32>,
 }
 
 /// `kind: parameter_table` document.
@@ -117,6 +150,9 @@ pub struct ParameterTableSchema {
     /// unset.
     pub merges_into: Option<String>,
     pub merge: ParameterMerge,
+    /// Row layout; `Tuple` keeps the legacy per-id tuple model.
+    #[serde(default)]
+    pub layout: ParameterLayout,
     /// Maximum number of ids the table may cover (1..=65536).
     pub capacity: u32,
     /// Name of the legacy four-field view parsed by
