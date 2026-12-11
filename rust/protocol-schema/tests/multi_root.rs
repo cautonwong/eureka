@@ -320,17 +320,18 @@ fn hfp_bundle_consumes_multi_root_inputs() {
             .any(|a| a.relative_path.to_string_lossy() == "obj/nd_obj_dispatch.c")
     );
 
-    // The same logical input in two modules is an error naming both.
+    // The same complete file in two modules overlaps every key, which is an
+    // error naming both; a genuine split provides disjoint keys.
     let duplicate = tmp.path().join("duplicate");
     write(&duplicate, "stategrid_698.yaml", SG698);
     let mut conflicting = roots;
     conflicting.push(("nd-profiles-idis".to_string(), duplicate));
     let err = match render_bundle_with_modules(&conflicting, &bundle_paths()) {
-        Ok(_) => panic!("duplicate bundle input must fail"),
+        Ok(_) => panic!("overlapping bundle fragments must fail"),
         Err(err) => err,
     };
-    assert_eq!(err.rule_id, "HFP_MODULE_INPUT_DUPLICATE");
-    assert!(err.message.contains("stategrid_698.yaml"), "{err}");
+    assert_eq!(err.rule_id, "HFP_MODULE_KEY_DUPLICATE");
+    assert!(err.message.contains("stategrid_698"), "{err}");
     assert!(err.message.contains("nd-proto-dl698"), "{err}");
     assert!(err.message.contains("nd-profiles-idis"), "{err}");
 }

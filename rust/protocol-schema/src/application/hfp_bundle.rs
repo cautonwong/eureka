@@ -2053,10 +2053,12 @@ pub struct RenderedBundle {
 /// The four logical bundle inputs, resolved from one directory or many module roots.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct BundleInputs {
-    pub sg698: PathBuf,
-    pub sg645: PathBuf,
-    pub persistence: PathBuf,
-    pub idis: PathBuf,
+    /// Providers for each logical input, in module-name order. A split schema
+    /// has more than one provider and is merged by top-level key.
+    pub sg698: Vec<(String, PathBuf)>,
+    pub sg645: Vec<(String, PathBuf)>,
+    pub persistence: Vec<(String, PathBuf)>,
+    pub idis: Vec<(String, PathBuf)>,
 }
 
 const BUNDLE_INPUT_NAMES: [&str; 4] = [
@@ -2069,11 +2071,12 @@ const BUNDLE_INPUT_NAMES: [&str; 4] = [
 impl BundleInputs {
     /// Legacy single-root layout: all four files live directly under `schemas_dir`.
     pub fn from_dir(schemas_dir: &Path) -> Self {
+        let one = |name: &str| vec![("<single-root>".to_string(), schemas_dir.join(name))];
         Self {
-            sg698: schemas_dir.join(BUNDLE_INPUT_NAMES[0]),
-            sg645: schemas_dir.join(BUNDLE_INPUT_NAMES[1]),
-            persistence: schemas_dir.join(BUNDLE_INPUT_NAMES[2]),
-            idis: schemas_dir.join(BUNDLE_INPUT_NAMES[3]),
+            sg698: one(BUNDLE_INPUT_NAMES[0]),
+            sg645: one(BUNDLE_INPUT_NAMES[1]),
+            persistence: one(BUNDLE_INPUT_NAMES[2]),
+            idis: one(BUNDLE_INPUT_NAMES[3]),
         }
     }
 
@@ -2097,9 +2100,11 @@ impl BundleInputs {
                 ));
             }
         }
-        let resolved: Vec<PathBuf> = BUNDLE_INPUT_NAMES
+        let mut sorted: Vec<(String, PathBuf)> = roots.to_vec();
+        sorted.sort_by(|a, b| a.0.cmp(&b.0));
+        let resolved: Vec<Vec<(String, PathBuf)>> = BUNDLE_INPUT_NAMES
             .iter()
-            .map(|name| resolve_one(name, roots))
+            .map(|name| resolve_all(name, &sorted))
             .collect::<Result<_, _>>()?;
         let mut it = resolved.into_iter();
         Ok(Self {
@@ -2111,15 +2116,17 @@ impl BundleInputs {
     }
 }
 
-fn resolve_one(name: &str, roots: &[(String, PathBuf)]) -> Result<PathBuf, SchemaError> {
-    let matches: Vec<(&str, PathBuf)> = roots
+fn resolve_all(
+    name: &str,
+    roots: &[(String, PathBuf)],
+) -> Result<Vec<(String, PathBuf)>, SchemaError> {
+    let matches: Vec<(String, PathBuf)> = roots
         .iter()
-        .map(|(module, root)| (module.as_str(), root.join(name)))
-        .filter(|(_, path)| path.is_file())
+        .filter(|(_, root)| root.join(name).is_file())
+        .map(|(module, root)| (module.clone(), root.join(name)))
         .collect();
-    match matches.as_slice() {
-        [(_, path)] => Ok(path.clone()),
-        [] => Err(err(
+    if matches.is_empty() {
+        return Err(err(
             "HFP_MODULE_INPUT",
             format!(
                 "no module root provides `{name}` (searched: {})",
@@ -2129,19 +2136,42 @@ fn resolve_one(name: &str, roots: &[(String, PathBuf)]) -> Result<PathBuf, Schem
                     .collect::<Vec<_>>()
                     .join(", ")
             ),
-        )),
-        multiple => {
-            let owners = multiple
-                .iter()
-                .map(|(module, _)| format!("`{module}`"))
-                .collect::<Vec<_>>()
-                .join(" and ");
-            Err(err(
-                "HFP_MODULE_INPUT_DUPLICATE",
-                format!("`{name}` is provided by {owners}"),
-            ))
+        ));
+    }
+    Ok(matches)
+}
+
+/// Merge the top-level keys of every provider of one logical input.
+///
+/// Split schemas put disjoint key groups in different module roots. Overlapping
+/// keys are ambiguous and rejected, naming both owners; a complete copy plus a
+/// fragment therefore cannot silently win.
+fn merge_input_maps(
+    name: &str,
+    providers: &[(String, PathBuf)],
+) -> Result<Map<String, Value>, SchemaError> {
+    if let [(_, path)] = providers {
+        return load_yaml_map(path);
+    }
+    let mut merged: Map<String, Value> = Map::new();
+    let mut owners: BTreeMap<String, String> = BTreeMap::new();
+    for (module, path) in providers {
+        let map = load_yaml_map(path)?;
+        for (key, value) in map {
+            if let Some(previous) = owners.get(&key) {
+                return Err(err(
+                    "HFP_MODULE_KEY_DUPLICATE",
+                    format!(
+                        "`{name}`: key `{key}` is provided by both {previous} and                          `{module}` ({})",
+                        path.display()
+                    ),
+                ));
+            }
+            owners.insert(key.clone(), format!("`{module}` ({})", path.display()));
+            merged.insert(key, value);
         }
     }
+    Ok(merged)
 }
 
 pub fn render_bundle(schemas_dir: &Path) -> Result<RenderedBundle, SchemaError> {
@@ -2171,10 +2201,10 @@ pub fn render_bundle_from_inputs(
     inputs: &BundleInputs,
     paths: &HfpBundlePaths,
 ) -> Result<RenderedBundle, SchemaError> {
-    let m698 = validate_698(&load_yaml_map(&inputs.sg698)?)?;
-    let m645 = validate_645(&load_yaml_map(&inputs.sg645)?)?;
-    let mpersist = validate_persistence(&load_yaml_map(&inputs.persistence)?)?;
-    let midis = validate_idis(&load_yaml_map(&inputs.idis)?)?;
+    let m698 = validate_698(&merge_input_maps("stategrid_698", &inputs.sg698)?)?;
+    let m645 = validate_645(&merge_input_maps("stategrid_645", &inputs.sg645)?)?;
+    let mpersist = validate_persistence(&merge_input_maps("persistence", &inputs.persistence)?)?;
+    let midis = validate_idis(&merge_input_maps("idis_obis", &inputs.idis)?)?;
 
     let obj = &paths.object_gen;
     let idis = &paths.idis_gen;
@@ -2647,4 +2677,74 @@ blocks:
     }
 
     (passed, failures)
+}
+
+#[cfg(test)]
+mod merge_tests {
+    use super::*;
+
+    fn write(root: &Path, name: &str, text: &str) -> PathBuf {
+        std::fs::create_dir_all(root).unwrap();
+        let path = root.join(name);
+        std::fs::write(&path, text).unwrap();
+        path
+    }
+
+    #[test]
+    fn merges_disjoint_top_level_keys() {
+        let tmp = tempfile::tempdir().unwrap();
+        let a = write(
+            tmp.path().join("a").as_path(),
+            "s.yaml",
+            "version: 1\nkinds: [A]\n",
+        );
+        let b = write(
+            tmp.path().join("b").as_path(),
+            "s.yaml",
+            "srcs: [X]\nrows: []\n",
+        );
+        let merged =
+            merge_input_maps("s", &[("nd-proto".into(), a), ("nd-profile".into(), b)]).unwrap();
+        assert_eq!(merged.get("version").unwrap().as_u64(), Some(1));
+        assert!(merged.contains_key("kinds"));
+        assert!(merged.contains_key("srcs"));
+        assert!(merged.contains_key("rows"));
+    }
+
+    #[test]
+    fn duplicate_key_names_both_owners() {
+        let tmp = tempfile::tempdir().unwrap();
+        let a = write(tmp.path().join("a").as_path(), "s.yaml", "version: 1\n");
+        let b = write(tmp.path().join("b").as_path(), "s.yaml", "version: 1\n");
+        let error =
+            merge_input_maps("s", &[("nd-proto".into(), a), ("nd-profile".into(), b)]).unwrap_err();
+        let text = format!("{error:?}");
+        assert!(text.contains("HFP_MODULE_KEY_DUPLICATE"), "{text}");
+        assert!(text.contains("nd-proto"), "{text}");
+        assert!(text.contains("nd-profile"), "{text}");
+    }
+
+    #[test]
+    fn zero_provider_is_an_error() {
+        let tmp = tempfile::tempdir().unwrap();
+        let error = resolve_all("s.yaml", &[("m".into(), tmp.path().to_path_buf())]).unwrap_err();
+        assert!(format!("{error:?}").contains("HFP_MODULE_INPUT"));
+    }
+
+    #[test]
+    fn two_providers_are_returned_in_module_order() {
+        let tmp = tempfile::tempdir().unwrap();
+        write(tmp.path().join("b").as_path(), "s.yaml", "b: 1\n");
+        write(tmp.path().join("a").as_path(), "s.yaml", "a: 1\n");
+        let roots = vec![
+            ("b".to_string(), tmp.path().join("b")),
+            ("a".to_string(), tmp.path().join("a")),
+        ];
+        let mut sorted = roots.clone();
+        sorted.sort_by(|x, y| x.0.cmp(&y.0));
+        let providers = resolve_all("s.yaml", &sorted).unwrap();
+        assert_eq!(providers.len(), 2);
+        assert_eq!(providers[0].0, "a");
+        assert_eq!(providers[1].0, "b");
+    }
 }
