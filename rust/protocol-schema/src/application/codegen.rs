@@ -1769,12 +1769,13 @@ fn generate_compact_parameter_table_header(p: &ParameterTableSchema) -> Generate
     let guard = guard_name(&stem);
     let pfx = &p.prefix;
     let pfx_up = pfx.to_ascii_uppercase();
-    let rows = p.sorted_entries();
-    let defaults: Vec<&ParameterEntry> = rows
+    let rows: Vec<&ParameterEntry> = p.entries.iter().collect();
+    let mut defaults: Vec<&ParameterEntry> = rows
         .iter()
         .copied()
         .filter(|entry| entry.default_symbol.is_some())
         .collect();
+    defaults.sort_by_key(|entry| entry.range.first);
     let symbols: BTreeSet<&str> = defaults
         .iter()
         .filter_map(|entry| entry.default_symbol.as_deref())
@@ -1956,17 +1957,10 @@ fn generate_compact_parameter_table_header(p: &ParameterTableSchema) -> Generate
     );
 
     let _ = writeln!(s, "static inline int nd_{pfx}_param_find(uint16_t id) {{");
-    s.push_str("    size_t lo = 0u;\n");
-    let _ = writeln!(s, "    size_t hi = ND_{pfx_up}_PARAM_RANGE_COUNT;");
-    s.push_str("    while (lo < hi) {\n");
-    s.push_str("        size_t mid = lo + ((hi - lo) >> 1u);\n");
+    s.push_str("    size_t i;\n");
     let _ = writeln!(
         s,
-        "        if ((uint32_t)k_{pfx}_param_rows[mid].first_id + (uint32_t)k_{pfx}_param_rows[mid].count <= (uint32_t)id) {{\n            lo = mid + 1u;\n        }} else {{\n            hi = mid;\n        }}\n    }}"
-    );
-    let _ = writeln!(
-        s,
-        "    if (lo < ND_{pfx_up}_PARAM_RANGE_COUNT && k_{pfx}_param_rows[lo].first_id <= id) {{\n        return (int)lo;\n    }}\n    return -1;\n}}\n"
+        "    for (i = 0u; i < ND_{pfx_up}_PARAM_RANGE_COUNT; ++i) {{\n        uint32_t first = (uint32_t)k_{pfx}_param_rows[i].first_id;\n        if ((uint32_t)id >= first && (uint32_t)id < first + (uint32_t)k_{pfx}_param_rows[i].count) {{\n            return (int)i;\n        }}\n    }}\n    return -1;\n}}\n"
     );
 
     let _ = writeln!(
@@ -1984,7 +1978,7 @@ fn generate_compact_parameter_table_header(p: &ParameterTableSchema) -> Generate
     s.push_str("    uint32_t addr = 0u;\n");
     let _ = writeln!(
         s,
-        "    if (ND_{pfx_up}_PARAM_RANGE_COUNT == 0u) {{\n        return -1;\n    }}\n    for (i = 0u; i < ND_{pfx_up}_PARAM_RANGE_COUNT; ++i) {{\n        const nd_param_compact_t *row = &k_{pfx}_param_rows[i];\n        if (row->count == 0u || row->len == 0u) {{\n            return -1;\n        }}\n        if ((uint32_t)row->addr != addr) {{\n            return -1;\n        }}\n        if (i > 0u) {{\n            uint32_t prev_end = (uint32_t)k_{pfx}_param_rows[i - 1u].first_id + (uint32_t)k_{pfx}_param_rows[i - 1u].count;\n            if ((uint32_t)row->first_id < prev_end) {{\n                return -1;\n            }}\n        }}\n        addr += (uint32_t)row->count * row->len + 2u;\n        if (addr > 65535u) {{\n            return -1;\n        }}\n    }}"
+        "    if (ND_{pfx_up}_PARAM_RANGE_COUNT == 0u) {{\n        return -1;\n    }}\n    for (i = 0u; i < ND_{pfx_up}_PARAM_RANGE_COUNT; ++i) {{\n        const nd_param_compact_t *row = &k_{pfx}_param_rows[i];\n        if (row->count == 0u || row->len == 0u) {{\n            return -1;\n        }}\n        if ((uint32_t)row->addr != addr) {{\n            return -1;\n        }}\n        addr += (uint32_t)row->count * row->len + 2u;\n        if (addr > 65535u) {{\n            return -1;\n        }}\n    }}"
     );
     if default_count > 0 {
         let _ = writeln!(
