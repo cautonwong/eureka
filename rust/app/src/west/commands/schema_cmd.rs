@@ -474,7 +474,7 @@ fn module_roots(io: &IoArgs) -> BTreeMap<String, PathBuf> {
 }
 
 fn run_hfp_bundle_cmd(ctx: &WestContext, args: &[String]) -> ExitCode {
-    const USAGE: &str = "usage: hx schema hfp-bundle <validate|gen|verify> [--schemas <dir> | --module <name>=<dir> ...] [--root <dir>] [--object-gen <dir>] [--idis-gen <dir>] [--strict-stale]";
+    const USAGE: &str = "usage: hx schema hfp-bundle <validate|gen|verify> [--schemas <dir> | --module <name>=<dir> ...] [--root <dir>] [--object-gen <dir>] [--idis-gen <dir>] [--strict-stale] [--write-lock]";
     if args.is_empty() || args[0] == "-h" || args[0] == "--help" {
         println!("{USAGE}");
         return ExitCode::SUCCESS;
@@ -487,6 +487,7 @@ fn run_hfp_bundle_cmd(ctx: &WestContext, args: &[String]) -> ExitCode {
     let mut object_gen: Option<PathBuf> = None;
     let mut idis_gen: Option<PathBuf> = None;
     let mut strict_stale = false;
+    let mut write_locks = false;
     let mut i = 1usize;
     while i < args.len() {
         match args[i].as_str() {
@@ -557,6 +558,9 @@ fn run_hfp_bundle_cmd(ctx: &WestContext, args: &[String]) -> ExitCode {
             "--strict-stale" => {
                 strict_stale = true;
             }
+            "--write-lock" => {
+                write_locks = true;
+            }
             "-h" | "--help" => {
                 println!("{USAGE}");
                 return ExitCode::SUCCESS;
@@ -622,6 +626,21 @@ fn run_hfp_bundle_cmd(ctx: &WestContext, args: &[String]) -> ExitCode {
             write_bundle_with_modules(&module_pairs, &repo_root, &paths)
         } {
             Ok(n) => {
+                if write_locks && !module_pairs.is_empty() {
+                    for (module, root) in &module_pairs {
+                        let lock = match build_lock(module, root, &[]) {
+                            Ok(lock) => lock,
+                            Err(e) => {
+                                ctx.log.err(&e.to_string(), true);
+                                return ExitCode::from(1);
+                            }
+                        };
+                        if let Err(e) = write_lock(root, &lock) {
+                            ctx.log.err(&e.to_string(), true);
+                            return ExitCode::from(1);
+                        }
+                    }
+                }
                 println!("schema generate ok ({n} files)");
                 ExitCode::SUCCESS
             }
@@ -638,6 +657,24 @@ fn run_hfp_bundle_cmd(ctx: &WestContext, args: &[String]) -> ExitCode {
             };
             match result {
                 Ok(errors) if errors.is_empty() => {
+                    if strict_stale && !module_pairs.is_empty() {
+                        let mut lock_issues: Vec<String> = Vec::new();
+                        for (module, root) in &module_pairs {
+                            match verify_lock(module, root, &[], &repo_root) {
+                                Ok(mut issues) => lock_issues.append(&mut issues),
+                                Err(e) => {
+                                    ctx.log.err(&e.to_string(), true);
+                                    return ExitCode::from(1);
+                                }
+                            }
+                        }
+                        if !lock_issues.is_empty() {
+                            for issue in lock_issues {
+                                ctx.log.err(&format!("schema verify [LOCK]: {issue}"), true);
+                            }
+                            return ExitCode::from(1);
+                        }
+                    }
                     println!("schema verify ok (7 generated files + 3 aux .inc tables)");
                     ExitCode::SUCCESS
                 }
