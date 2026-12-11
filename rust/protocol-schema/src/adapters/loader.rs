@@ -16,6 +16,9 @@ use crate::domain::edge_point::{
 use crate::domain::error::SchemaError;
 use crate::domain::ipc::IpcPodSchema;
 use crate::domain::mod_abi::{AbiCapability, AbiMethod, AbiParam, AbiParamType, ModAbiSchema};
+use crate::domain::parameter_table::{
+    IdRange, PARAM_ID_DOMAIN, ParameterEntry, ParameterMerge, ParameterRole, ParameterTableSchema,
+};
 use crate::domain::persistence::{GoldenValue, GoldenVector, PersistenceSchema};
 use crate::domain::protocol::{
     DlmsObis, ObjKind, PermSec, ProtocolFamily, ProtocolObject, ProtocolSchema, U32Bounds, WireType,
@@ -102,11 +105,14 @@ fn decode_document(source: &str, root: &Value) -> Result<SchemaDocument, SchemaE
         "edge_point_mapping" => Ok(SchemaDocument::EdgePointMapping(decode_edge_point(
             source, obj,
         )?)),
+        "parameter_table" => Ok(SchemaDocument::ParameterTable(decode_parameter_table(
+            source, obj,
+        )?)),
         other => Err(SchemaError::new(
             source,
             "SCHEMA_KIND",
             format!(
-                "unsupported schema kind `{other}` (expected protocol, persistence, ipc_pod, mod_abi, edge_698_registry, or edge_point_mapping)"
+                "unsupported schema kind `{other}` (expected protocol, persistence, ipc_pod, mod_abi, edge_698_registry, edge_point_mapping, or parameter_table)"
             ),
         )),
     }
@@ -267,6 +273,193 @@ fn decode_protocol(source: &str, obj: &Map<String, Value>) -> Result<ProtocolSch
         packed_requested,
         objects,
     })
+}
+
+fn decode_parameter_table(
+    source: &str,
+    obj: &Map<String, Value>,
+) -> Result<ParameterTableSchema, SchemaError> {
+    let name = req_str(source, obj, "name")?;
+    let prefix = opt_str(obj, "prefix").unwrap_or_else(|| name.clone());
+    let role_text = opt_str(obj, "role").unwrap_or_else(|| "profile".to_string());
+    let role = ParameterRole::parse(&role_text).ok_or_else(|| {
+        SchemaError::new(
+            source,
+            "PARAM_ROLE",
+            format!("unknown role `{role_text}` (expected profile or customer)"),
+        )
+    })?;
+    let merges_into = opt_str(obj, "merges_into");
+    let merge_text = opt_str(obj, "merge").unwrap_or_else(|| "append".to_string());
+    let merge = ParameterMerge::parse(&merge_text).ok_or_else(|| {
+        SchemaError::new(
+            source,
+            "PARAM_MERGE_RULE",
+            format!("unknown merge rule `{merge_text}` (expected append or override)"),
+        )
+    })?;
+    let capacity = opt_u32(source, obj, "capacity")?.unwrap_or(PARAM_ID_DOMAIN);
+    let legacy_symbol =
+        opt_str(obj, "legacy_symbol").unwrap_or_else(|| "parameter_item".to_string());
+
+    let mut init_direct = Vec::new();
+    if let Some(arr) = obj.get("init_direct").and_then(Value::as_array) {
+        for (idx, item) in arr.iter().enumerate() {
+            init_direct.push(decode_id_range(
+                source,
+                &format!("init_direct[{idx}]"),
+                item,
+            )?);
+        }
+    }
+
+    let raw_entries = obj
+        .get("entries")
+        .and_then(Value::as_array)
+        .ok_or_else(|| SchemaError::new(source, "PARAM_ENTRIES", "missing `entries` array"))?;
+
+    let mut entries = Vec::with_capacity(raw_entries.len());
+    for (idx, item) in raw_entries.iter().enumerate() {
+        let m = item.as_object().ok_or_else(|| {
+            SchemaError::new(
+                source,
+                "PARAM_ENTRY",
+                format!("entries[{idx}] must be a mapping"),
+            )
+        })?;
+        let range = if let Some(v) = m.get("ids") {
+            decode_id_range(source, &format!("entries[{idx}].ids"), v)?
+        } else if let Some(v) = m.get("id") {
+            let id = parse_u32_val(source, "id", v)?;
+            IdRange::single(u16::try_from(id).map_err(|_| {
+                SchemaError::new(
+                    source,
+                    "PARAM_ID_RANGE",
+                    format!("entries[{idx}].id {id} overflows uint16_t (0..=65535)"),
+                )
+            })?)
+        } else {
+            return Err(SchemaError::new(
+                source,
+                "PARAM_ENTRY_IDS",
+                format!("entries[{idx}] must define `id` or `ids`"),
+            ));
+        };
+        let return_code = opt_i32(source, m, "return_code")?.unwrap_or(0);
+        let addr = opt_u32(source, m, "addr")?.unwrap_or(0);
+        let size = opt_u32(source, m, "size")?.unwrap_or(1);
+        let offset = opt_u32(source, m, "offset")?.unwrap_or(0);
+        let overridable = m
+            .get("overridable")
+            .and_then(Value::as_bool)
+            .unwrap_or(false);
+        let default_symbol = opt_str(m, "default");
+        let repeat_raw = opt_u32(source, m, "repeat")?.unwrap_or(1);
+        let repeat = u16::try_from(repeat_raw).map_err(|_| {
+            SchemaError::new(
+                source,
+                "PARAM_REPEAT",
+                format!("entries[{idx}].repeat {repeat_raw} overflows uint16_t"),
+            )
+        })?;
+        entries.push(ParameterEntry {
+            range,
+            return_code,
+            addr,
+            size,
+            offset,
+            overridable,
+            default_symbol,
+            repeat,
+        });
+    }
+
+    Ok(ParameterTableSchema {
+        name,
+        prefix,
+        role,
+        merges_into,
+        merge,
+        capacity,
+        legacy_symbol,
+        init_direct,
+        entries,
+    })
+}
+
+fn decode_id_range(source: &str, field: &str, value: &Value) -> Result<IdRange, SchemaError> {
+    let (first_raw, last_raw) = match value {
+        Value::Object(m) => {
+            let first = m.get("first").ok_or_else(|| {
+                SchemaError::new(source, "PARAM_ID_RANGE", format!("{field} missing `first`"))
+            })?;
+            let last = m.get("last").ok_or_else(|| {
+                SchemaError::new(source, "PARAM_ID_RANGE", format!("{field} missing `last`"))
+            })?;
+            (first, last)
+        }
+        Value::Array(arr) if arr.len() == 2 => (&arr[0], &arr[1]),
+        Value::Number(_) => (value, value),
+        Value::String(text) => {
+            let Some((first, last)) = text.split_once("..") else {
+                return Err(SchemaError::new(
+                    source,
+                    "PARAM_ID_RANGE",
+                    format!("{field} string `{text}` must be `first..last`"),
+                ));
+            };
+            return id_range_from_text(source, field, first.trim(), last.trim());
+        }
+        _ => {
+            return Err(SchemaError::new(
+                source,
+                "PARAM_ID_RANGE",
+                format!(
+                    "{field} must be `{{ first, last }}`, `[first, last]`, a single id, or `first..last`"
+                ),
+            ));
+        }
+    };
+    id_range_from_values(source, field, first_raw, last_raw)
+}
+
+fn id_range_from_text(
+    source: &str,
+    field: &str,
+    first: &str,
+    last: &str,
+) -> Result<IdRange, SchemaError> {
+    id_range_from_values(
+        source,
+        field,
+        &Value::String(first.to_string()),
+        &Value::String(last.to_string()),
+    )
+}
+
+fn id_range_from_values(
+    source: &str,
+    field: &str,
+    first_value: &Value,
+    last_value: &Value,
+) -> Result<IdRange, SchemaError> {
+    let first = parse_u32_val(source, &format!("{field}.first"), first_value)?;
+    let last = parse_u32_val(source, &format!("{field}.last"), last_value)?;
+    let first = u16::try_from(first).map_err(|_| {
+        SchemaError::new(
+            source,
+            "PARAM_ID_RANGE",
+            format!("{field}.first {first} overflows uint16_t (0..=65535)"),
+        )
+    })?;
+    let last = u16::try_from(last).map_err(|_| {
+        SchemaError::new(
+            source,
+            "PARAM_ID_RANGE",
+            format!("{field}.last {last} overflows uint16_t (0..=65535)"),
+        )
+    })?;
+    Ok(IdRange { first, last })
 }
 
 fn parse_perm_sec(
@@ -1130,6 +1323,56 @@ fn opt_u32(source: &str, m: &Map<String, Value>, key: &str) -> Result<Option<u32
     match m.get(key) {
         None | Some(Value::Null) => Ok(None),
         Some(v) => Ok(Some(parse_u32_val(source, key, v)?)),
+    }
+}
+
+fn opt_i32(source: &str, m: &Map<String, Value>, key: &str) -> Result<Option<i32>, SchemaError> {
+    match m.get(key) {
+        None | Some(Value::Null) => Ok(None),
+        Some(Value::Number(n)) => n
+            .as_i64()
+            .and_then(|v| i32::try_from(v).ok())
+            .map(Some)
+            .ok_or_else(|| {
+                SchemaError::new(
+                    source,
+                    "SCHEMA_I32",
+                    format!("field `{key}` integer `{n}` out of i32 range"),
+                )
+            }),
+        Some(Value::String(s)) => {
+            let text = s.trim().replace('_', "");
+            let (negative, digits) = match text.strip_prefix('-') {
+                Some(rest) => (true, rest.to_string()),
+                None => (false, text),
+            };
+            let digits = digits.trim_end_matches(['u', 'U']);
+            let parsed = if let Some(hex) = digits
+                .strip_prefix("0x")
+                .or_else(|| digits.strip_prefix("0X"))
+            {
+                i64::from_str_radix(hex, 16)
+            } else {
+                digits.parse::<i64>()
+            };
+            parsed
+                .ok()
+                .map(|v| if negative { -v } else { v })
+                .and_then(|v| i32::try_from(v).ok())
+                .map(Some)
+                .ok_or_else(|| {
+                    SchemaError::new(
+                        source,
+                        "SCHEMA_I32",
+                        format!("field `{key}` value `{s}` is not a valid i32"),
+                    )
+                })
+        }
+        _ => Err(SchemaError::new(
+            source,
+            "SCHEMA_I32",
+            format!("field `{key}` expected i32 integer"),
+        )),
     }
 }
 
