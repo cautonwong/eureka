@@ -1186,6 +1186,66 @@ impl FsSchemaReader {
     pub fn new(inputs: Vec<PathBuf>) -> Self {
         Self { inputs }
     }
+
+    /// Load one schema root per module, tagging every document with its owner.
+    ///
+    /// Files are collected per root so a root boundary is explicit; a file that
+    /// appears under two module roots is rejected instead of being merged twice.
+    pub fn load_modules(roots: &[(String, PathBuf)]) -> Result<Vec<LoadedSchema>, SchemaError> {
+        if roots.is_empty() {
+            return Err(SchemaError::new(
+                "<modules>",
+                "NO_MODULE_ROOTS",
+                "at least one --module <name>=<path> is required",
+            ));
+        }
+
+        let mut seen_modules = std::collections::BTreeSet::new();
+        for (name, _) in roots {
+            if !seen_modules.insert(name.clone()) {
+                return Err(SchemaError::new(
+                    name,
+                    "MODULE_DUPLICATE_NAME",
+                    format!("module `{name}` is declared more than once"),
+                ));
+            }
+        }
+
+        let mut owners: BTreeMap<PathBuf, String> = BTreeMap::new();
+        let mut loaded = Vec::new();
+        for (module, root) in roots {
+            let mut files = Vec::new();
+            collect_schema_files(root, &mut files)?;
+            files.sort();
+            files.dedup();
+            for file in files {
+                let canonical = file.canonicalize().unwrap_or_else(|_| file.clone());
+                if let Some(previous) = owners.insert(canonical, module.clone()) {
+                    return Err(SchemaError::new(
+                        file.to_string_lossy(),
+                        "MODULE_OVERLAP",
+                        format!(
+                            "schema file is owned by both module `{previous}` and module `{module}`"
+                        ),
+                    ));
+                }
+                let label = file.to_string_lossy().replace('\\', "/");
+                let raw = fs::read_to_string(&file).map_err(|e| {
+                    SchemaError::new(&label, "IO_READ", format!("cannot read file: {e}"))
+                })?;
+                let document = parse_schema_str(&label, &raw).map_err(|mut e| {
+                    e.source = format!("{module}:{}", e.source);
+                    e
+                })?;
+                loaded.push(LoadedSchema {
+                    source: label,
+                    module: Some(module.clone()),
+                    document,
+                });
+            }
+        }
+        Ok(loaded)
+    }
 }
 
 impl SchemaReader for FsSchemaReader {
@@ -1213,6 +1273,7 @@ impl SchemaReader for FsSchemaReader {
             let document = parse_schema_str(&label, &raw)?;
             loaded.push(LoadedSchema {
                 source: label,
+                module: None,
                 document,
             });
         }
@@ -1220,7 +1281,7 @@ impl SchemaReader for FsSchemaReader {
     }
 }
 
-fn collect_schema_files(path: &Path, out: &mut Vec<PathBuf>) -> Result<(), SchemaError> {
+pub fn collect_schema_files(path: &Path, out: &mut Vec<PathBuf>) -> Result<(), SchemaError> {
     if !path.exists() {
         return Err(SchemaError::new(
             path.to_string_lossy(),

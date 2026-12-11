@@ -41,4 +41,17 @@ impl SchemaDocument {
             Self::EdgePointMapping(_) => "edge_point_mapping",
         }
     }
+
+    /// C symbol prefix owned by this document, when the schema kind declares one.
+    ///
+    /// Persistence/IPC/ABI documents derive their symbols from `name`, so only
+    /// protocol-family documents participate in cross-module prefix ownership.
+    pub fn prefix(&self) -> Option<&str> {
+        match self {
+            Self::Protocol(p) => Some(&p.prefix),
+            Self::Edge698Registry(r) => Some(&r.prefix),
+            Self::EdgePointMapping(m) => Some(&m.prefix),
+            Self::Persistence(_) | Self::IpcPod(_) | Self::ModAbi(_) => None,
+        }
+    }
 }
