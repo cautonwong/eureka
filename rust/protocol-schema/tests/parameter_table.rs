@@ -657,8 +657,8 @@ fn compact_single_range_emits_one_row_and_exact_lookups() {
         "{text}"
     );
     assert!(
-        text.contains("    { 0x0100, 4, 10, init_Compact },"),
-        "legacy compact row is {{first, count, size, default}}:\n{text}"
+        !text.contains("const parameter_item_t"),
+        "the compact layout must not duplicate every row as a legacy view:\n{text}"
     );
 
     let tmp = tempfile::tempdir().unwrap();
@@ -771,8 +771,8 @@ fn compact_three_rows_get_prefix_addrs_and_block_bytes() {
     assert!(text.contains("{ 0x0010u, 3u, 4u, 3u }"), "{text}");
     assert!(text.contains("{ 0x0020u, 1u, 8u, 17u }"), "{text}");
     assert!(
-        text.contains("    { 0x0010, 3, 14, 0 },"),
-        "legacy size is count*len+2:\n{text}"
+        !text.contains("const parameter_item_t"),
+        "compact rows are not duplicated as a legacy view:\n{text}"
     );
     assert!(
         text.contains("static inline uint32_t nd_c3_param_block_bytes(void)"),
