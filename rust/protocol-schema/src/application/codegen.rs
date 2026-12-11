@@ -1784,7 +1784,6 @@ fn generate_compact_parameter_table_header(p: &ParameterTableSchema) -> Generate
     let row_count = rows.len();
     let default_count = defaults.len();
     let init_count = init.len();
-    let legacy = &p.legacy_symbol;
     let block_bytes: u64 = rows
         .iter()
         .map(|entry| u64::from(compact_row_size(entry)))
@@ -1830,14 +1829,6 @@ fn generate_compact_parameter_table_header(p: &ParameterTableSchema) -> Generate
     s.push_str(
         "_Static_assert(sizeof(nd_param_info_t) == 16u, \"parameter info tuple must be 16 bytes\");\n\n",
     );
-
-    s.push_str("#ifndef ND_PARAMETER_ITEM_T_DEFINED\n#define ND_PARAMETER_ITEM_T_DEFINED\n");
-    s.push_str("typedef struct {\n");
-    s.push_str("    uint16_t paramerer_index;\n");
-    s.push_str("    uint16_t same;\n");
-    s.push_str("    uint16_t len;\n");
-    s.push_str("    const uint8_t *data;\n");
-    s.push_str("} parameter_item_t;\n#endif /* ND_PARAMETER_ITEM_T_DEFINED */\n\n");
 
     let _ = writeln!(s, "#define ND_{pfx_up}_PARAM_RANGE_COUNT  ({row_count}u)");
     let _ = writeln!(s, "#define ND_{pfx_up}_PARAM_BLOCK_BYTES ({block_bytes}u)");
@@ -1935,27 +1926,10 @@ fn generate_compact_parameter_table_header(p: &ParameterTableSchema) -> Generate
         s.push_str("};\n\n");
     }
 
-    let _ = writeln!(
-        s,
-        "/* Legacy four-field view, parsed by tools/checks/check_param_tables.py.\n * Literals are intentionally free of C suffixes so the checker resolves them.\n */\nconst parameter_item_t {legacy}[{row_count}] = {{"
-    );
-    for entry in &rows {
-        let data = entry.default_symbol.as_deref().unwrap_or("0");
-        let _ = writeln!(
-            s,
-            "    {{ 0x{:04X}, {}, {}, {} }},",
-            entry.range.first,
-            entry.range.count(),
-            compact_row_size(entry),
-            data
-        );
-    }
-    s.push_str("};\n\n");
-    let _ = writeln!(
-        s,
-        "_Static_assert(sizeof({legacy}) / sizeof({legacy}[0]) == ND_{pfx_up}_PARAM_RANGE_COUNT, \"legacy parameter view count drift\");\n"
-    );
-
+    // The compact layout emits no legacy four-field view: it would duplicate
+    // every row at 12 bytes and erase the whole saving. The tuple layout keeps
+    // that view for tools/checks/check_param_tables.py; once the firmware
+    // switches to compact, the checker parses this table instead.
     let _ = writeln!(s, "static inline int nd_{pfx}_param_find(uint16_t id) {{");
     s.push_str("    size_t i;\n");
     let _ = writeln!(
