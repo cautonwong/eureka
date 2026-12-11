@@ -643,7 +643,7 @@ fn compact_single_range_emits_one_row_and_exact_lookups() {
     let text = generated_text(&[schema]);
     assert!(
         text.contains(
-            "_Static_assert(sizeof(nd_param_compact_t) == 8u, \"compact parameter row must be 8 bytes\")"
+            "_Static_assert(sizeof(nd_param_compact_t) == 6u, \"compact parameter row must be 6 bytes\")"
         ),
         "{text}"
     );
@@ -675,7 +675,7 @@ int main(void) {
     nd_param_info_t info;
     uint16_t id;
     if (nd_cp_param_check() != 0) { return 1; }
-    if (sizeof(nd_param_compact_t) != 8u) { return 2; }
+    if (sizeof(nd_param_compact_t) != 6u) { return 2; }
     if (nd_cp_param_block_bytes() != 10u) { return 3; }
     for (id = 0x0100u; id <= 0x0103u; ++id) {
         if (nd_cp_param_lookup(id, &info) != 0) { return 4; }

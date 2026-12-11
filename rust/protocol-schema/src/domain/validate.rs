@@ -971,6 +971,17 @@ fn validate_parameter_table(source: &str, p: &ParameterTableSchema, diag: &mut S
                 continue;
             }
             let expected = u64::from(entry.range.count()) * u64::from(len) + 2;
+            if entry.range.count() > 255 || len > 255 {
+                diag.push(
+                    source,
+                    "PARAM_COMPACT_RANGE",
+                    format!(
+                        "entries[{idx}] compact row covers {} ids of {} bytes; count and len must fit uint8_t",
+                        entry.range.count(),
+                        len
+                    ),
+                );
+            }
             if u64::from(entry.size) != expected {
                 diag.push(
                     source,
