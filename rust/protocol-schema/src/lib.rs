@@ -23,7 +23,10 @@ use crate::ports::LoadedSchema;
 pub fn validate_all(schemas: &[LoadedSchema]) -> SchemaDiagnostics {
     let mut all = SchemaDiagnostics::default();
     for loaded in schemas {
-        all.extend(validate_document(&loaded.source, &loaded.document));
+        all.extend(validate_document(
+            &loaded.display_source(),
+            &loaded.document,
+        ));
     }
     all
 }

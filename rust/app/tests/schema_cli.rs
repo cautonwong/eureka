@@ -433,3 +433,237 @@ objects:
         String::from_utf8_lossy(&v_auto.stderr)
     );
 }
+
+#[test]
+fn hx_schema_multi_root_lock_end_to_end() {
+    let dir = tempfile::tempdir().unwrap();
+    let global = dir.path().join("global.ini");
+    let system = dir.path().join("system.ini");
+    std::fs::write(&global, "").unwrap();
+    std::fs::write(&system, "").unwrap();
+
+    let run = |args: &[&str]| {
+        Command::new(hx_bin())
+            .args(args)
+            .env("WEST_CONFIG_GLOBAL", &global)
+            .env("WEST_CONFIG_SYSTEM", &system)
+            .output()
+            .expect("spawn hx")
+    };
+
+    let core = dir.path().join("nd-core");
+    let profile = dir.path().join("nd-profiles-stategrid");
+    std::fs::create_dir_all(&core).unwrap();
+    std::fs::create_dir_all(&profile).unwrap();
+    let protocol = |name: &str, prefix: &str, key: &str| {
+        format!(
+            "kind: protocol\nname: {name}\nprefix: {prefix}\nprotocol: dl698\nschema_version: 1\nobjects:\n  - key: {key}\n    kind: ENERGY\n    wire_type: AXDR_U32\n    perm: [R]\n    sub_id: 0\n"
+        )
+    };
+    std::fs::write(
+        core.join("core.yaml"),
+        protocol("core_proto", "core", "0x00100200"),
+    )
+    .unwrap();
+    std::fs::write(
+        profile.join("sg.yaml"),
+        protocol("sg_proto", "sg", "0x00200300"),
+    )
+    .unwrap();
+
+    let core_spec = format!("nd-core={}", core.display());
+    let profile_spec = format!("nd-profiles-stategrid={}", profile.display());
+    let out = dir.path().join("gen");
+    let out_str = out.to_string_lossy().into_owned();
+
+    let gen_out_res = run(&[
+        "schema",
+        "gen",
+        "--module",
+        &core_spec,
+        "--module",
+        &profile_spec,
+        "-o",
+        &out_str,
+        "--write-lock",
+    ]);
+    assert!(
+        gen_out_res.status.success(),
+        "{}",
+        String::from_utf8_lossy(&gen_out_res.stderr)
+    );
+    assert!(core.join("schema.lock").is_file());
+    assert!(profile.join("schema.lock").is_file());
+    assert!(out.join("core_proto_schema.h").is_file());
+    assert!(out.join("sg_proto_schema.h").is_file());
+
+    let verify = run(&[
+        "schema",
+        "verify",
+        "--module",
+        &core_spec,
+        "--module",
+        &profile_spec,
+        "-o",
+        &out_str,
+        "--strict-stale",
+    ]);
+    assert!(
+        verify.status.success(),
+        "{}",
+        String::from_utf8_lossy(&verify.stderr)
+    );
+
+    let help = run(&["schema", "-h"]);
+    let help_text = String::from_utf8_lossy(&help.stdout);
+    assert!(help_text.contains("--module <module-name>=<schema-root-dir>"));
+    assert!(help_text.contains("--write-lock"));
+
+    // Change an input, regenerate outputs (without updating the lock), then verify.
+    std::fs::write(
+        core.join("core.yaml"),
+        protocol("core_proto", "core", "0x00100201"),
+    )
+    .unwrap();
+    let regen = run(&[
+        "schema",
+        "gen",
+        "--module",
+        &core_spec,
+        "--module",
+        &profile_spec,
+        "-o",
+        &out_str,
+    ]);
+    assert!(
+        regen.status.success(),
+        "{}",
+        String::from_utf8_lossy(&regen.stderr)
+    );
+    let stale = run(&[
+        "schema",
+        "verify",
+        "--module",
+        &core_spec,
+        "--module",
+        &profile_spec,
+        "-o",
+        &out_str,
+        "--strict-stale",
+    ]);
+    assert!(!stale.status.success());
+    let stale_err = String::from_utf8_lossy(&stale.stderr);
+    assert!(stale_err.contains("[LOCK]"), "{stale_err}");
+    assert!(stale_err.contains("stale schema input"), "{stale_err}");
+    assert!(stale_err.contains("nd-core"), "{stale_err}");
+}
+
+#[test]
+fn hx_schema_multi_root_duplicate_name_is_rejected() {
+    let dir = tempfile::tempdir().unwrap();
+    let global = dir.path().join("global.ini");
+    let system = dir.path().join("system.ini");
+    std::fs::write(&global, "").unwrap();
+    std::fs::write(&system, "").unwrap();
+
+    let a = dir.path().join("a");
+    let b = dir.path().join("b");
+    std::fs::create_dir_all(&a).unwrap();
+    std::fs::create_dir_all(&b).unwrap();
+    let body = "kind: protocol\nname: persistence\nprefix: p\nprotocol: dl698\nschema_version: 1\nobjects:\n  - key: 0x00100200\n    kind: ENERGY\n    wire_type: AXDR_U32\n    perm: [R]\n    sub_id: 0\n";
+    std::fs::write(a.join("a.yaml"), body).unwrap();
+    std::fs::write(b.join("b.yaml"), body).unwrap();
+
+    let out = dir.path().join("gen");
+    let output = Command::new(hx_bin())
+        .args([
+            "schema",
+            "gen",
+            "--module",
+            &format!("nd-core={}", a.display()),
+            "--module",
+            &format!("nd-other={}", b.display()),
+            "-o",
+            &out.to_string_lossy(),
+        ])
+        .env("WEST_CONFIG_GLOBAL", &global)
+        .env("WEST_CONFIG_SYSTEM", &system)
+        .output()
+        .expect("spawn hx");
+    assert!(!output.status.success());
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(stderr.contains("MULTI_ROOT_DUPLICATE"), "{stderr}");
+    assert!(stderr.contains("nd-core"), "{stderr}");
+    assert!(stderr.contains("nd-other"), "{stderr}");
+}
+
+#[test]
+fn hx_schema_hfp_bundle_multi_root_end_to_end() {
+    const SG698: &str = r#"version: 1
+protocol: dl698
+rate_index_max: 13
+kinds: [ENERGY, DEMAND, VARIABLE, PARAM, EVENT, FREEZE, CONTROL, MONITOR]
+srcs: [ACTIVE, RATE_INDEX]
+formats:
+  - { symbol: U32, type_tag: 6, shape: scalar, length: 4, array_len: 0 }
+classes:
+  - { access: GET, class: 0, default_dar: 6, attr_mask: 31 }
+open_index: []
+fallbacks:
+  - { access: GET, class: 0, oi: 0, attr: 0, index: 0, kind: ENERGY, src_a: ACTIVE, src_b: 0, format: U32, dar: 6 }
+rows:
+  - { access: GET, class: 0, oi: 0, attr: 1, index: 0, kind: ENERGY, src_a: ACTIVE, src_b: 0, format: U32, dar: 6 }
+capture_oads: [0x20000200]
+record_ois: [0x5002]
+freeze_keys:
+  - { oi: 0x5002, kind: MINUTE, scheme: "0" }
+"#;
+    const SG645: &str = "version: 1\nprotocol: dl645\nentries:\n  - di: 67109121\n    format: FORMAT_01\n    info: CommData_WR + CommData_RAM + 4\n    address: '0xFFFF'\n";
+    const PERSIST: &str = "version: 1\nblocks:\n  - name: delta\n    struct: nd_delta_t\n    size: 8\n    header: nd_delta.h\n    versions: [0, 1]\n    fields:\n      - { name: magic, offset: 0, size: 4 }\n      - { name: seq, offset: 4, size: 4 }\n    golden: [1, 0, 0, 0, 2, 0, 0, 0]\n    migrations:\n      - { from: 0, to: 1, kind: identity }\n";
+    const IDIS: &str = "version: 1\nprotocol: dlms_obis\nobjects:\n  - name: ND_OBIS_ACTIVE_ENERGY_IMPORT\n    obis: [1, 0, 1, 8, 0, 255]\n";
+
+    let dir = tempfile::tempdir().unwrap();
+    let global = dir.path().join("global.ini");
+    let system = dir.path().join("system.ini");
+    std::fs::write(&global, "").unwrap();
+    std::fs::write(&system, "").unwrap();
+    let proto = dir.path().join("nd-proto-dl698");
+    let profile = dir.path().join("nd-profiles-stategrid");
+    let repo = dir.path().join("repo");
+    std::fs::create_dir_all(&proto).unwrap();
+    std::fs::create_dir_all(&profile).unwrap();
+    std::fs::create_dir_all(repo.join("obj")).unwrap();
+    std::fs::create_dir_all(repo.join("idis")).unwrap();
+    std::fs::write(proto.join("stategrid_698.yaml"), SG698).unwrap();
+    std::fs::write(proto.join("persistence.yaml"), PERSIST).unwrap();
+    std::fs::write(profile.join("stategrid_645.yaml"), SG645).unwrap();
+    std::fs::write(profile.join("idis_obis.yaml"), IDIS).unwrap();
+
+    let output = Command::new(hx_bin())
+        .args([
+            "schema",
+            "hfp-bundle",
+            "gen",
+            "--module",
+            &format!("nd-proto-dl698={}", proto.display()),
+            "--module",
+            &format!("nd-profiles-stategrid={}", profile.display()),
+            "--root",
+            &repo.to_string_lossy(),
+            "--object-gen",
+            "obj",
+            "--idis-gen",
+            "idis",
+        ])
+        .env("WEST_CONFIG_GLOBAL", &global)
+        .env("WEST_CONFIG_SYSTEM", &system)
+        .output()
+        .expect("spawn hx");
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    assert!(repo.join("obj/nd_obj_dispatch.c").is_file());
+    assert!(repo.join("idis/nd_idis_obis_table.h").is_file());
+}

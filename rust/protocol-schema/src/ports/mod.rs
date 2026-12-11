@@ -10,11 +10,25 @@ pub struct GeneratedArtifact {
     pub content: String,
 }
 
-/// Loaded schema paired with its logical source path/name.
+/// Loaded schema paired with its logical source path/name and owning module.
+///
+/// `module` is `None` for the legacy single-root invocation. Multi-root callers
+/// set it so every diagnostic and lock entry can name the owning module.
 #[derive(Debug, Clone, PartialEq)]
 pub struct LoadedSchema {
     pub source: String,
+    pub module: Option<String>,
     pub document: SchemaDocument,
+}
+
+impl LoadedSchema {
+    /// Diagnostic label that names the module when one is known.
+    pub fn display_source(&self) -> String {
+        match &self.module {
+            Some(module) => format!("{module}:{}", self.source),
+            None => self.source.clone(),
+        }
+    }
 }
 
 /// Consumer-defined input port for loading schema documents from any source.

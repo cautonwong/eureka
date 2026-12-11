@@ -67,13 +67,13 @@ pub fn inspect_schemas(schemas: &[LoadedSchema]) -> Vec<SchemaInspection> {
         .iter()
         .map(|loaded| match &loaded.document {
             SchemaDocument::Protocol(p) => SchemaInspection::Protocol {
-                source: loaded.source.clone(),
+                source: loaded.display_source(),
                 name: p.name.clone(),
                 protocol: p.protocol.as_str().to_string(),
                 accounting: p.rom_accounting(),
             },
             SchemaDocument::Persistence(p) => SchemaInspection::Persistence {
-                source: loaded.source.clone(),
+                source: loaded.display_source(),
                 name: p.name.clone(),
                 c_type: p.c_type.clone(),
                 magic: format!("0x{:08X}", p.magic),
@@ -85,7 +85,7 @@ pub fn inspect_schemas(schemas: &[LoadedSchema]) -> Vec<SchemaInspection> {
                 golden_vectors: p.golden_vectors.len(),
             },
             SchemaDocument::IpcPod(p) => SchemaInspection::IpcPod {
-                source: loaded.source.clone(),
+                source: loaded.display_source(),
                 name: p.name.clone(),
                 c_type: p.c_type.clone(),
                 ring_capacity: p.ring_capacity,
@@ -93,7 +93,7 @@ pub fn inspect_schemas(schemas: &[LoadedSchema]) -> Vec<SchemaInspection> {
                 layout: p.layout(),
             },
             SchemaDocument::ModAbi(m) => SchemaInspection::ModAbi {
-                source: loaded.source.clone(),
+                source: loaded.display_source(),
                 name: m.name.clone(),
                 magic: format!("0x{:08X}", m.magic),
                 abi_major: m.abi_major,
@@ -104,13 +104,13 @@ pub fn inspect_schemas(schemas: &[LoadedSchema]) -> Vec<SchemaInspection> {
                 structural_crc32: format!("0x{:08X}", m.structural_crc32()),
             },
             SchemaDocument::Edge698Registry(r) => SchemaInspection::Edge698Registry {
-                source: loaded.source.clone(),
+                source: loaded.display_source(),
                 name: r.name.clone(),
                 prefix: r.prefix.clone(),
                 counts: r.counts(),
             },
             SchemaDocument::EdgePointMapping(m) => SchemaInspection::EdgePointMapping {
-                source: loaded.source.clone(),
+                source: loaded.display_source(),
                 name: m.name.clone(),
                 prefix: m.prefix.clone(),
                 protocol: m.protocol.as_str().to_string(),

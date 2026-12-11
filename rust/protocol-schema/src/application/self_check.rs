@@ -52,6 +52,7 @@ objects:
             } else {
                 let loaded = LoadedSchema {
                     source: "selfcheck_698.yaml".to_string(),
+                    module: None,
                     document: doc,
                 };
                 match generate_one(&loaded) {
@@ -182,6 +183,7 @@ objects:
             } else {
                 let loaded = LoadedSchema {
                     source: "selfcheck_edge698.yaml".to_string(),
+                    module: None,
                     document: doc,
                 };
                 match generate_one(&loaded) {
@@ -230,6 +232,7 @@ points:
             } else {
                 let loaded = LoadedSchema {
                     source: "selfcheck_edge_pt.yaml".to_string(),
+                    module: None,
                     document: doc,
                 };
                 match generate_one(&loaded) {

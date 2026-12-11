@@ -2050,6 +2050,100 @@ pub struct RenderedBundle {
     pub artifacts: Vec<GeneratedArtifact>,
 }
 
+/// The four logical bundle inputs, resolved from one directory or many module roots.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct BundleInputs {
+    pub sg698: PathBuf,
+    pub sg645: PathBuf,
+    pub persistence: PathBuf,
+    pub idis: PathBuf,
+}
+
+const BUNDLE_INPUT_NAMES: [&str; 4] = [
+    "stategrid_698.yaml",
+    "stategrid_645.yaml",
+    "persistence.yaml",
+    "idis_obis.yaml",
+];
+
+impl BundleInputs {
+    /// Legacy single-root layout: all four files live directly under `schemas_dir`.
+    pub fn from_dir(schemas_dir: &Path) -> Self {
+        Self {
+            sg698: schemas_dir.join(BUNDLE_INPUT_NAMES[0]),
+            sg645: schemas_dir.join(BUNDLE_INPUT_NAMES[1]),
+            persistence: schemas_dir.join(BUNDLE_INPUT_NAMES[2]),
+            idis: schemas_dir.join(BUNDLE_INPUT_NAMES[3]),
+        }
+    }
+
+    /// Resolve each logical input from the module roots that provide it.
+    ///
+    /// Exactly one module must provide each file; zero or two-plus is an error
+    /// naming the logical input and the modules involved.
+    pub fn from_modules(roots: &[(String, PathBuf)]) -> Result<Self, SchemaError> {
+        if roots.is_empty() {
+            return Err(err(
+                "HFP_MODULE_INPUT",
+                "at least one --module <name>=<path> is required",
+            ));
+        }
+        let mut seen = BTreeSet::new();
+        for (module, _) in roots {
+            if !seen.insert(module.clone()) {
+                return Err(err(
+                    "HFP_MODULE_DUPLICATE_NAME",
+                    format!("module `{module}` is declared more than once"),
+                ));
+            }
+        }
+        let resolved: Vec<PathBuf> = BUNDLE_INPUT_NAMES
+            .iter()
+            .map(|name| resolve_one(name, roots))
+            .collect::<Result<_, _>>()?;
+        let mut it = resolved.into_iter();
+        Ok(Self {
+            sg698: it.next().expect("four inputs"),
+            sg645: it.next().expect("four inputs"),
+            persistence: it.next().expect("four inputs"),
+            idis: it.next().expect("four inputs"),
+        })
+    }
+}
+
+fn resolve_one(name: &str, roots: &[(String, PathBuf)]) -> Result<PathBuf, SchemaError> {
+    let matches: Vec<(&str, PathBuf)> = roots
+        .iter()
+        .map(|(module, root)| (module.as_str(), root.join(name)))
+        .filter(|(_, path)| path.is_file())
+        .collect();
+    match matches.as_slice() {
+        [(_, path)] => Ok(path.clone()),
+        [] => Err(err(
+            "HFP_MODULE_INPUT",
+            format!(
+                "no module root provides `{name}` (searched: {})",
+                roots
+                    .iter()
+                    .map(|(module, root)| format!("{module}={}", root.display()))
+                    .collect::<Vec<_>>()
+                    .join(", ")
+            ),
+        )),
+        multiple => {
+            let owners = multiple
+                .iter()
+                .map(|(module, _)| format!("`{module}`"))
+                .collect::<Vec<_>>()
+                .join(" and ");
+            Err(err(
+                "HFP_MODULE_INPUT_DUPLICATE",
+                format!("`{name}` is provided by {owners}"),
+            ))
+        }
+    }
+}
+
 pub fn render_bundle(schemas_dir: &Path) -> Result<RenderedBundle, SchemaError> {
     let default_paths = HfpBundlePaths {
         object_gen: PathBuf::from(OBJECT_GEN_CANDIDATES[1]),
@@ -2062,10 +2156,25 @@ pub fn render_bundle_with_paths(
     schemas_dir: &Path,
     paths: &HfpBundlePaths,
 ) -> Result<RenderedBundle, SchemaError> {
-    let m698 = validate_698(&load_yaml_map(&schemas_dir.join("stategrid_698.yaml"))?)?;
-    let m645 = validate_645(&load_yaml_map(&schemas_dir.join("stategrid_645.yaml"))?)?;
-    let mpersist = validate_persistence(&load_yaml_map(&schemas_dir.join("persistence.yaml"))?)?;
-    let midis = validate_idis(&load_yaml_map(&schemas_dir.join("idis_obis.yaml"))?)?;
+    render_bundle_from_inputs(&BundleInputs::from_dir(schemas_dir), paths)
+}
+
+/// Render the bundle from module roots (multi-root input, same output contract).
+pub fn render_bundle_with_modules(
+    roots: &[(String, PathBuf)],
+    paths: &HfpBundlePaths,
+) -> Result<RenderedBundle, SchemaError> {
+    render_bundle_from_inputs(&BundleInputs::from_modules(roots)?, paths)
+}
+
+pub fn render_bundle_from_inputs(
+    inputs: &BundleInputs,
+    paths: &HfpBundlePaths,
+) -> Result<RenderedBundle, SchemaError> {
+    let m698 = validate_698(&load_yaml_map(&inputs.sg698)?)?;
+    let m645 = validate_645(&load_yaml_map(&inputs.sg645)?)?;
+    let mpersist = validate_persistence(&load_yaml_map(&inputs.persistence)?)?;
+    let midis = validate_idis(&load_yaml_map(&inputs.idis)?)?;
 
     let obj = &paths.object_gen;
     let idis = &paths.idis_gen;
@@ -2233,7 +2342,24 @@ pub fn write_bundle_with_paths(
     repo_root: &Path,
     paths: &HfpBundlePaths,
 ) -> Result<usize, SchemaError> {
-    let bundle = render_bundle_with_paths(schemas_dir, paths)?;
+    write_bundle_from_inputs(&BundleInputs::from_dir(schemas_dir), repo_root, paths)
+}
+
+/// Write the bundle from module roots into `repo_root` using explicit `paths`.
+pub fn write_bundle_with_modules(
+    roots: &[(String, PathBuf)],
+    repo_root: &Path,
+    paths: &HfpBundlePaths,
+) -> Result<usize, SchemaError> {
+    write_bundle_from_inputs(&BundleInputs::from_modules(roots)?, repo_root, paths)
+}
+
+pub fn write_bundle_from_inputs(
+    inputs: &BundleInputs,
+    repo_root: &Path,
+    paths: &HfpBundlePaths,
+) -> Result<usize, SchemaError> {
+    let bundle = render_bundle_from_inputs(inputs, paths)?;
     for art in &bundle.artifacts {
         let full = repo_root.join(&art.relative_path);
         if let Some(parent) = full.parent() {
@@ -2270,7 +2396,36 @@ pub fn verify_bundle_with_options(
     paths: &HfpBundlePaths,
     strict_stale: bool,
 ) -> Result<Vec<String>, SchemaError> {
-    let bundle = render_bundle_with_paths(schemas_dir, paths)?;
+    verify_bundle_from_inputs(
+        &BundleInputs::from_dir(schemas_dir),
+        repo_root,
+        paths,
+        strict_stale,
+    )
+}
+
+/// Verify the bundle rendered from module roots.
+pub fn verify_bundle_with_modules(
+    roots: &[(String, PathBuf)],
+    repo_root: &Path,
+    paths: &HfpBundlePaths,
+    strict_stale: bool,
+) -> Result<Vec<String>, SchemaError> {
+    verify_bundle_from_inputs(
+        &BundleInputs::from_modules(roots)?,
+        repo_root,
+        paths,
+        strict_stale,
+    )
+}
+
+pub fn verify_bundle_from_inputs(
+    inputs: &BundleInputs,
+    repo_root: &Path,
+    paths: &HfpBundlePaths,
+    strict_stale: bool,
+) -> Result<Vec<String>, SchemaError> {
+    let bundle = render_bundle_from_inputs(inputs, paths)?;
     let mut errors = Vec::new();
     let mut expected_files: BTreeSet<PathBuf> = BTreeSet::new();
     for art in &bundle.artifacts {
