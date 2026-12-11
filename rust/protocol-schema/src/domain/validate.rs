@@ -7,7 +7,7 @@ use crate::domain::error::SchemaDiagnostics;
 use crate::domain::ipc::IpcPodSchema;
 use crate::domain::mod_abi::{AbiParamType, ModAbiSchema};
 use crate::domain::parameter_table::{
-    IdRange, PARAM_ID_DOMAIN, ParameterMerge, ParameterRole, ParameterTableSchema,
+    IdRange, PARAM_ID_DOMAIN, ParameterLayout, ParameterMerge, ParameterRole, ParameterTableSchema,
 };
 use crate::domain::persistence::PersistenceSchema;
 use crate::domain::protocol::{ObjKind, ProtocolSchema};
@@ -949,6 +949,47 @@ fn validate_parameter_table(source: &str, p: &ParameterTableSchema, diag: &mut S
             "PARAM_CAPACITY",
             format!("capacity {} must be in 1..={PARAM_ID_DOMAIN}", p.capacity),
         );
+    }
+
+    if p.layout == ParameterLayout::Compact {
+        let mut block: u64 = 0;
+        for (idx, entry) in p.entries.iter().enumerate() {
+            let Some(len) = entry.item_len else {
+                diag.push(
+                    source,
+                    "PARAM_COMPACT_LEN",
+                    format!("entries[{idx}] compact entry must declare len >= 1"),
+                );
+                continue;
+            };
+            if len == 0 {
+                diag.push(
+                    source,
+                    "PARAM_COMPACT_LEN",
+                    format!("entries[{idx}] compact entry must declare len >= 1"),
+                );
+                continue;
+            }
+            let expected = u64::from(entry.range.count()) * u64::from(len) + 2;
+            if u64::from(entry.size) != expected {
+                diag.push(
+                    source,
+                    "PARAM_COMPACT_SIZE",
+                    format!(
+                        "entries[{idx}] size {} does not match count*len+2 = {expected}",
+                        entry.size
+                    ),
+                );
+            }
+            block += expected;
+        }
+        if block > u64::from(u16::MAX) {
+            diag.push(
+                source,
+                "PARAM_COMPACT_OVERFLOW",
+                format!("compact parameter block is {block} bytes, exceeding uint16_t max (65535)"),
+            );
+        }
     }
 
     match p.role {

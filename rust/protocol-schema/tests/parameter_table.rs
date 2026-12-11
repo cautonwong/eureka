@@ -6,7 +6,9 @@ use protocol_schema::application::codegen::{generate_all, generate_all_grouped};
 use protocol_schema::application::multi_root::{ModuleRoot, load};
 use protocol_schema::application::parameter_table::compose_parameter_tables;
 use protocol_schema::domain::document::SchemaDocument;
-use protocol_schema::domain::parameter_table::{ParameterRole, ParameterTableSchema};
+use protocol_schema::domain::parameter_table::{
+    ParameterLayout, ParameterRole, ParameterTableSchema,
+};
 use protocol_schema::domain::validate::validate_document;
 use protocol_schema::ports::{LoadedSchema, SchemaReader};
 
@@ -617,4 +619,229 @@ fn legacy_view_matches_check_param_tables_row_shape() {
         );
     }
     assert!(text.contains("static inline int nd_sg_param_check(void)"));
+}
+
+const COMPACT_ONE: &str = r#"
+kind: parameter_table
+name: compact_params
+prefix: cp
+role: profile
+layout: compact
+entries:
+  - ids: { first: 0x0100, last: 0x0103 }
+    len: 2
+    default: init_Compact
+"#;
+
+#[test]
+fn compact_single_range_emits_one_row_and_exact_lookups() {
+    let schema = loaded("compact.yaml", "nd-profiles-stategrid", COMPACT_ONE);
+    assert_eq!(table_of(&schema).layout, ParameterLayout::Compact);
+    let diag = validate_document("compact.yaml", &schema.document);
+    assert!(diag.is_empty(), "validation errors:\n{diag}");
+
+    let text = generated_text(&[schema]);
+    assert!(
+        text.contains(
+            "_Static_assert(sizeof(nd_param_compact_t) == 8u, \"compact parameter row must be 8 bytes\")"
+        ),
+        "{text}"
+    );
+    assert!(
+        text.contains("static const nd_param_compact_t k_cp_param_rows[1] = {"),
+        "{text}"
+    );
+    assert!(text.contains("    { 0x0100u, 4u, 2u, 0u },"), "{text}");
+    assert!(
+        text.contains("#define ND_CP_PARAM_BLOCK_BYTES (10u)"),
+        "{text}"
+    );
+    assert!(
+        text.contains("    { 0x0100, 4, 10, init_Compact },"),
+        "legacy compact row is {{first, count, size, default}}:\n{text}"
+    );
+
+    let tmp = tempfile::tempdir().unwrap();
+    fs::write(tmp.path().join("compact_params_param_table.h"), &text).unwrap();
+    let harness = tmp.path().join("check.c");
+    fs::write(
+        &harness,
+        r#"
+#include "compact_params_param_table.h"
+
+const uint8_t init_Compact[10] = { 1u };
+
+int main(void) {
+    nd_param_info_t info;
+    uint16_t id;
+    if (nd_cp_param_check() != 0) { return 1; }
+    if (sizeof(nd_param_compact_t) != 8u) { return 2; }
+    if (nd_cp_param_block_bytes() != 10u) { return 3; }
+    for (id = 0x0100u; id <= 0x0103u; ++id) {
+        if (nd_cp_param_lookup(id, &info) != 0) { return 4; }
+        if (info.return_code != 1) { return 5; }
+        if (info.addr != 0u) { return 6; }
+        if (info.size != 10u) { return 7; }
+        if (info.offset != (uint32_t)(id - 0x0100u) * 2u) { return 8; }
+    }
+    if (nd_cp_param_lookup(0x00FFu, &info) != -1) { return 9; }
+    if (info.return_code != -1 || info.addr != 0u || info.size != 0u || info.offset != 0u) {
+        return 10;
+    }
+    if (nd_cp_param_lookup(0x0104u, &info) != -1) { return 11; }
+    if (info.return_code != -1) { return 12; }
+    if (nd_cp_param_range(0x0104u) != NULL) { return 13; }
+    return 0;
+}
+"#,
+    )
+    .unwrap();
+    if Command::new("gcc").arg("--version").output().is_ok() {
+        let exe = tmp.path().join("check");
+        let out = Command::new("gcc")
+            .args(["-std=c11", "-Wall", "-Wextra", "-Werror", "-pedantic"])
+            .arg("-I")
+            .arg(tmp.path())
+            .arg(&harness)
+            .arg("-o")
+            .arg(&exe)
+            .output()
+            .expect("run gcc");
+        assert!(
+            out.status.success(),
+            "host gcc failed:\n{}",
+            String::from_utf8_lossy(&out.stderr)
+        );
+        let run = Command::new(&exe).output().expect("run host check");
+        assert!(run.status.success(), "compact lookup tuple mismatch");
+    }
+    if Command::new("arm-none-eabi-gcc")
+        .arg("--version")
+        .output()
+        .is_ok()
+    {
+        let out = Command::new("arm-none-eabi-gcc")
+            .args([
+                "-mcpu=cortex-m0",
+                "-mthumb",
+                "-std=c11",
+                "-Os",
+                "-Wall",
+                "-Wextra",
+                "-Werror",
+                "-pedantic",
+                "-c",
+            ])
+            .arg("-I")
+            .arg(tmp.path())
+            .arg(&harness)
+            .arg("-o")
+            .arg(tmp.path().join("check_m0.o"))
+            .output()
+            .expect("run arm-none-eabi-gcc");
+        assert!(
+            out.status.success(),
+            "Cortex-M0 compile failed:\n{}",
+            String::from_utf8_lossy(&out.stderr)
+        );
+    }
+}
+
+const COMPACT_THREE: &str = r#"
+kind: parameter_table
+name: compact_three
+prefix: c3
+role: profile
+layout: compact
+entries:
+  - { ids: { first: 0x0000, last: 0x0000 }, len: 1 }
+  - { ids: { first: 0x0010, last: 0x0012 }, len: 4 }
+  - { ids: { first: 0x0020, last: 0x0020 }, len: 8 }
+"#;
+
+#[test]
+fn compact_three_rows_get_prefix_addrs_and_block_bytes() {
+    let schema = loaded("compact3.yaml", "nd-profiles-stategrid", COMPACT_THREE);
+    let text = generated_text(&[schema]);
+    assert!(
+        text.contains("#define ND_C3_PARAM_BLOCK_BYTES (27u)"),
+        "{text}"
+    );
+    assert!(text.contains("{ 0x0000u, 1u, 1u, 0u }"), "{text}");
+    assert!(text.contains("{ 0x0010u, 3u, 4u, 3u }"), "{text}");
+    assert!(text.contains("{ 0x0020u, 1u, 8u, 17u }"), "{text}");
+    assert!(
+        text.contains("    { 0x0010, 3, 14, 0 },"),
+        "legacy size is count*len+2:\n{text}"
+    );
+    assert!(
+        text.contains("static inline uint32_t nd_c3_param_block_bytes(void)"),
+        "{text}"
+    );
+}
+
+#[test]
+fn compact_rejects_derived_fields_and_bad_layout() {
+    let with_addr = r#"
+kind: parameter_table
+name: bad_compact
+prefix: bc
+layout: compact
+entries:
+  - { id: 0x0100, len: 1, addr: 0x100 }
+"#;
+    let err = parse_schema_str("bad.yaml", with_addr).expect_err("addr is derived");
+    assert_eq!(err.rule_id, "PARAM_COMPACT_FIELD");
+
+    let unknown_layout = r#"
+kind: parameter_table
+name: bad_layout
+prefix: bl
+layout: wide
+entries:
+  - { id: 0x0100, len: 1 }
+"#;
+    let err = parse_schema_str("layout.yaml", unknown_layout).expect_err("unknown layout");
+    assert_eq!(err.rule_id, "PARAM_LAYOUT");
+
+    let len_overflow = r#"
+kind: parameter_table
+name: bad_len
+prefix: bd
+layout: compact
+entries:
+  - { id: 0x0100, len: 0x100000000 }
+"#;
+    let err = parse_schema_str("len.yaml", len_overflow).expect_err("len overflows u32");
+    assert_eq!(err.rule_id, "PARAM_COMPACT_LEN");
+}
+
+const COMPACT_OVERFLOW: &str = r#"
+kind: parameter_table
+name: compact_overflow
+prefix: co
+role: profile
+layout: compact
+entries:
+  - { ids: { first: 0x0000, last: 0x7FFF }, len: 2 }
+"#;
+
+#[test]
+fn compact_block_above_uint16_is_rejected() {
+    let doc = parse_schema_str("overflow.yaml", COMPACT_OVERFLOW).unwrap();
+    let diag = validate_document("overflow.yaml", &doc);
+    assert!(
+        diag.errors
+            .iter()
+            .any(|e| e.rule_id == "PARAM_COMPACT_OVERFLOW"),
+        "{diag}"
+    );
+
+    let err = generate_all(&[loaded(
+        "overflow.yaml",
+        "nd-profiles-stategrid",
+        COMPACT_OVERFLOW,
+    )])
+    .expect_err("composition must reject an over-block compact table");
+    assert_eq!(err.rule_id, "PARAM_COMPACT_OVERFLOW");
 }

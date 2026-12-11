@@ -17,7 +17,8 @@ use crate::domain::error::SchemaError;
 use crate::domain::ipc::IpcPodSchema;
 use crate::domain::mod_abi::{AbiCapability, AbiMethod, AbiParam, AbiParamType, ModAbiSchema};
 use crate::domain::parameter_table::{
-    IdRange, PARAM_ID_DOMAIN, ParameterEntry, ParameterMerge, ParameterRole, ParameterTableSchema,
+    IdRange, PARAM_ID_DOMAIN, ParameterEntry, ParameterLayout, ParameterMerge, ParameterRole,
+    ParameterTableSchema,
 };
 use crate::domain::persistence::{GoldenValue, GoldenVector, PersistenceSchema};
 use crate::domain::protocol::{
@@ -301,6 +302,14 @@ fn decode_parameter_table(
     let capacity = opt_u32(source, obj, "capacity")?.unwrap_or(PARAM_ID_DOMAIN);
     let legacy_symbol =
         opt_str(obj, "legacy_symbol").unwrap_or_else(|| "parameter_item".to_string());
+    let layout_text = opt_str(obj, "layout").unwrap_or_else(|| "tuple".to_string());
+    let layout = ParameterLayout::parse(&layout_text).ok_or_else(|| {
+        SchemaError::new(
+            source,
+            "PARAM_LAYOUT",
+            format!("unknown layout `{layout_text}` (expected tuple or compact)"),
+        )
+    })?;
 
     let mut init_direct = Vec::new();
     if let Some(arr) = obj.get("init_direct").and_then(Value::as_array) {
@@ -345,10 +354,63 @@ fn decode_parameter_table(
                 format!("entries[{idx}] must define `id` or `ids`"),
             ));
         };
-        let return_code = opt_i32(source, m, "return_code")?.unwrap_or(0);
-        let addr = opt_u32(source, m, "addr")?.unwrap_or(0);
-        let size = opt_u32(source, m, "size")?.unwrap_or(1);
-        let offset = opt_u32(source, m, "offset")?.unwrap_or(0);
+        let mut item_len = None;
+        if let Some(v) = m.get("len").filter(|v| !v.is_null()) {
+            item_len = Some(
+                parse_u32_val(source, &format!("entries[{idx}].len"), v).map_err(|_| {
+                    SchemaError::new(
+                        source,
+                        "PARAM_COMPACT_LEN",
+                        format!("entries[{idx}].len must be an integer in 0..=4294967295"),
+                    )
+                })?,
+            );
+        }
+
+        let (return_code, addr, size, offset) = if layout == ParameterLayout::Compact {
+            if m.contains_key("addr")
+                || m.contains_key("size")
+                || m.contains_key("offset")
+                || m.contains_key("return_code")
+            {
+                return Err(SchemaError::new(
+                    source,
+                    "PARAM_COMPACT_FIELD",
+                    format!(
+                        "entries[{idx}] declares a derived field (`addr`, `size`, `offset`, or `return_code`) in a compact table; compact rows derive these from `count` and `len`"
+                    ),
+                ));
+            }
+            let len = item_len.filter(|len| *len >= 1).ok_or_else(|| {
+                SchemaError::new(
+                    source,
+                    "PARAM_COMPACT_LEN",
+                    format!("entries[{idx}] compact entry must declare len >= 1"),
+                )
+            })?;
+            let size = range
+                .count()
+                .checked_mul(len)
+                .and_then(|value| value.checked_add(2))
+                .ok_or_else(|| {
+                    SchemaError::new(
+                        source,
+                        "PARAM_COMPACT_LEN",
+                        format!(
+                            "entries[{idx}] count * len + 2 overflows uint32_t (count {}, len {len})",
+                            range.count()
+                        ),
+                    )
+                })?;
+            (1, 0, size, 0)
+        } else {
+            (
+                opt_i32(source, m, "return_code")?.unwrap_or(0),
+                opt_u32(source, m, "addr")?.unwrap_or(0),
+                opt_u32(source, m, "size")?.unwrap_or(1),
+                opt_u32(source, m, "offset")?.unwrap_or(0),
+            )
+        };
         let overridable = m
             .get("overridable")
             .and_then(Value::as_bool)
@@ -371,6 +433,7 @@ fn decode_parameter_table(
             overridable,
             default_symbol,
             repeat,
+            item_len,
         });
     }
 
@@ -380,6 +443,7 @@ fn decode_parameter_table(
         role,
         merges_into,
         merge,
+        layout,
         capacity,
         legacy_symbol,
         init_direct,
