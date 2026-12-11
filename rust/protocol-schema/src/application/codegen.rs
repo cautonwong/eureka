@@ -1818,12 +1818,16 @@ fn generate_compact_parameter_table_header(p: &ParameterTableSchema) -> Generate
     s.push_str("#ifndef ND_PARAM_COMPACT_T_DEFINED\n#define ND_PARAM_COMPACT_T_DEFINED\n");
     s.push_str("typedef struct {\n");
     s.push_str("    uint16_t first_id;\n");
-    s.push_str("    uint16_t count;   /* ids covered by this row */\n");
-    s.push_str("    uint16_t len;     /* bytes per id */\n");
+    s.push_str("    uint8_t  count;   /* ids covered by this row, 1..255 */\n");
+    s.push_str("    uint8_t  len;     /* bytes per id, 1..255 */\n");
     s.push_str("    uint16_t addr;    /* base offset in the parameter block */\n");
     s.push_str("} nd_param_compact_t;\n");
+    s.push_str("typedef struct {\n");
+    s.push_str("    uint16_t row;     /* index into nd_param_compact_t rows */\n");
+    s.push_str("    const uint8_t *data;\n");
+    s.push_str("} nd_param_compact_default_t;\n");
     s.push_str(
-        "_Static_assert(sizeof(nd_param_compact_t) == 8u, \"compact parameter row must be 8 bytes\");\n",
+        "_Static_assert(sizeof(nd_param_compact_t) == 6u, \"compact parameter row must be 6 bytes\");\n",
     );
     s.push_str("#endif /* ND_PARAM_COMPACT_T_DEFINED */\n\n");
     s.push_str(
@@ -1890,20 +1894,18 @@ fn generate_compact_parameter_table_header(p: &ParameterTableSchema) -> Generate
     );
 
     if default_count > 0 {
-        s.push_str("/* Default-data side table: one row per range carrying an init symbol. */\n");
+        s.push_str("/* Default-data side table: a row index into the compact table plus\n * the init symbol. First id and size come from that row.\n */\n");
         let _ = writeln!(
             s,
-            "static const nd_param_default_t k_{pfx}_param_defaults[{default_count}] = {{"
+            "static const nd_param_compact_default_t k_{pfx}_param_defaults[{default_count}] = {{"
         );
         for entry in &defaults {
             let symbol = entry.default_symbol.as_deref().unwrap_or("0");
-            let _ = writeln!(
-                s,
-                "    {{ 0x{:04X}u, 0x{:04X}u, {}u, {symbol} }},",
-                entry.range.first,
-                entry.range.last,
-                compact_row_size(entry)
-            );
+            let row_index = rows
+                .iter()
+                .position(|row| row.range == entry.range)
+                .unwrap_or(0);
+            let _ = writeln!(s, "    {{ {row_index}u, {symbol} }},");
         }
         s.push_str("};\n\n");
     }
@@ -1957,7 +1959,7 @@ fn generate_compact_parameter_table_header(p: &ParameterTableSchema) -> Generate
     if default_count > 0 {
         let _ = writeln!(
             s,
-            "    for (i = 1u; i < ND_{pfx_up}_PARAM_DEFAULT_COUNT; ++i) {{\n        if (k_{pfx}_param_defaults[i - 1u].first_id >= k_{pfx}_param_defaults[i].first_id) {{\n            return -1;\n        }}\n    }}"
+            "    for (i = 0u; i < ND_{pfx_up}_PARAM_DEFAULT_COUNT; ++i) {{\n        uint16_t row = k_{pfx}_param_defaults[i].row;\n        if (row >= ND_{pfx_up}_PARAM_RANGE_COUNT) {{\n            return -1;\n        }}\n        if (i > 0u && k_{pfx}_param_rows[k_{pfx}_param_defaults[i - 1u].row].first_id >= k_{pfx}_param_rows[row].first_id) {{\n            return -1;\n        }}\n    }}"
         );
     }
     if init_count > 0 {
