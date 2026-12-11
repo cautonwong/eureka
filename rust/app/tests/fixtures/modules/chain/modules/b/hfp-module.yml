@@ -1,0 +1,5 @@
+name: b
+build:
+  cmake: build.cmake
+  depends:
+    - c

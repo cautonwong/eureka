@@ -1,0 +1,4 @@
+name: a
+build:
+  depends:
+    - b

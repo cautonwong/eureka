@@ -1,0 +1,1 @@
+# nd-core build.cmake
