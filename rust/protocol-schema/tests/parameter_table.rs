@@ -780,6 +780,32 @@ fn compact_three_rows_get_prefix_addrs_and_block_bytes() {
     );
 }
 
+const COMPACT_ORDER: &str = r#"
+kind: parameter_table
+name: compact_order
+prefix: co
+role: profile
+layout: compact
+entries:
+  - { ids: { first: 0x0200, last: 0x0201 }, len: 2 }
+  - { ids: { first: 0x0100, last: 0x0100 }, len: 4 }
+"#;
+
+#[test]
+fn compact_rows_keep_declaration_order_not_id_order() {
+    let schema = loaded("compact_order.yaml", "nd-profiles-stategrid", COMPACT_ORDER);
+    let text = generated_text(&[schema]);
+    // The hand-written table is not id-sorted and `addr` is its running sum, so
+    // the compact rows stay in declaration order and the lookup cannot bisect.
+    assert!(text.contains("{ 0x0200u, 2u, 2u, 0u }"), "{text}");
+    assert!(text.contains("{ 0x0100u, 1u, 4u, 6u }"), "{text}");
+    assert!(
+        text.contains("for (i = 0u; i < ND_CO_PARAM_RANGE_COUNT; ++i)"),
+        "compact lookup must scan in declaration order:\n{text}"
+    );
+    assert!(text.contains("static inline int nd_co_param_check(void)"), "{text}");
+}
+
 #[test]
 fn compact_rejects_derived_fields_and_bad_layout() {
     let with_addr = r#"

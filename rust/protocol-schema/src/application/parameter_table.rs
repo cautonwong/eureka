@@ -153,7 +153,13 @@ pub fn compose_parameter_tables(
             }
         }
 
-        rows.sort_by_key(|row| (row.entry.range.first, row.entry.range.last));
+        // The tuple layout is looked up by binary search, so its rows are
+        // sorted. The compact layout keeps declaration order because `addr` is
+        // the prefix sum of the hand-written table's order, and a firmware
+        // table is not required to be id-sorted.
+        if profile.layout == ParameterLayout::Tuple {
+            rows.sort_by_key(|row| (row.entry.range.first, row.entry.range.last));
+        }
         init.sort_by_key(|(range, _)| (range.first, range.last));
 
         if profile.layout == ParameterLayout::Compact {
