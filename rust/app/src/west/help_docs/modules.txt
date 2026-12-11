@@ -1,0 +1,19 @@
+usage: hx modules [-h] <subcommand> [options]
+
+Expand the `build.depends` graph declared by `<root>/modules/*/hfp-module.yml`
+and generate the CMake include file consumed by module-only product builds.
+
+subcommands:
+  cmake --root <repo-root> --output <file> [--check]
+                                  write <file> with HX_MODULE_ORDER, one
+                                  HX_MODULE_<NAME>_DIR variable per module in
+                                  dependency order, and each module's build.cmake
+                                  included in that order; --check exits non-zero
+                                  when <file> differs from the generated text
+
+The manifest parser accepts only the Zephyr standard keys `name`,
+`build.cmake`, `build.kconfig`, `build.depends`, and `blobs[]` with
+`path/sha256/type/version/license`; any other key is rejected.
+
+optional arguments:
+  -h, --help                      show this help message and exit

@@ -1,3 +1,4 @@
+pub mod cmake_gen;
 pub mod commands;
 pub mod config;
 pub mod extensions;
@@ -5,6 +6,7 @@ pub mod git;
 pub mod help;
 pub mod log;
 pub mod manifest;
+pub mod module_meta;
 pub mod yaml_io;
 
 use std::process::ExitCode;
