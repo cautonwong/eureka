@@ -1933,10 +1933,9 @@ fn generate_compact_parameter_table_header(p: &ParameterTableSchema) -> Generate
     // that view for tools/checks/check_param_tables.py; once the firmware
     // switches to compact, the checker parses this table instead.
     let _ = writeln!(s, "static inline int nd_{pfx}_param_find(uint16_t id) {{");
-    s.push_str("    size_t i;\n");
     let _ = writeln!(
         s,
-        "    for (i = 0u; i < ND_{pfx_up}_PARAM_RANGE_COUNT; ++i) {{\n        uint32_t first = (uint32_t)k_{pfx}_param_rows[i].first_id;\n        if ((uint32_t)id >= first && (uint32_t)id < first + (uint32_t)k_{pfx}_param_rows[i].count) {{\n            return (int)i;\n        }}\n    }}\n    return -1;\n}}\n"
+        "    size_t lo = 0u, hi = ND_{pfx_up}_PARAM_RANGE_COUNT;\n    while (lo < hi) {{\n        size_t mid = lo + (hi - lo) / 2u;\n        uint32_t first = (uint32_t)k_{pfx}_param_rows[mid].first_id;\n        if ((uint32_t)id < first) {{\n            hi = mid;\n        }} else if ((uint32_t)id >= first + (uint32_t)k_{pfx}_param_rows[mid].count) {{\n            lo = mid + 1u;\n        }} else {{\n            return (int)mid;\n        }}\n    }}\n    return -1;\n}}\n"
     );
 
     let _ = writeln!(
@@ -1951,10 +1950,10 @@ fn generate_compact_parameter_table_header(p: &ParameterTableSchema) -> Generate
 
     let _ = writeln!(s, "static inline int nd_{pfx}_param_check(void) {{");
     s.push_str("    size_t i;\n");
-    s.push_str("    uint32_t addr = 0u;\n");
+    s.push_str("    uint32_t total = 0u;\n");
     let _ = writeln!(
         s,
-        "    if (ND_{pfx_up}_PARAM_RANGE_COUNT == 0u) {{\n        return -1;\n    }}\n    for (i = 0u; i < ND_{pfx_up}_PARAM_RANGE_COUNT; ++i) {{\n        const nd_param_compact_t *row = &k_{pfx}_param_rows[i];\n        if (row->count == 0u || row->len == 0u) {{\n            return -1;\n        }}\n        if ((uint32_t)row->addr != addr) {{\n            return -1;\n        }}\n        addr += (uint32_t)row->count * row->len + 2u;\n        if (addr > 65535u) {{\n            return -1;\n        }}\n    }}"
+        "    if (ND_{pfx_up}_PARAM_RANGE_COUNT == 0u) {{\n        return -1;\n    }}\n    for (i = 0u; i < ND_{pfx_up}_PARAM_RANGE_COUNT; ++i) {{\n        const nd_param_compact_t *row = &k_{pfx}_param_rows[i];\n        if (row->count == 0u || row->len == 0u) {{\n            return -1;\n        }}\n        if (i > 0u) {{\n            const nd_param_compact_t *prev = &k_{pfx}_param_rows[i - 1u];\n            uint32_t prev_end = (uint32_t)prev->first_id + (uint32_t)prev->count;\n            if (prev_end > (uint32_t)row->first_id) {{\n                return -1;\n            }}\n        }}\n        total += (uint32_t)row->count * row->len + 2u;\n        if (total > 65535u) {{\n            return -1;\n        }}\n    }}\n    if (total != ND_{pfx_up}_PARAM_BLOCK_BYTES) {{\n        return -1;\n    }}"
     );
     if default_count > 0 {
         let _ = writeln!(

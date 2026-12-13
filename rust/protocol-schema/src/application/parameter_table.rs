@@ -154,9 +154,9 @@ pub fn compose_parameter_tables(
         }
 
         // The tuple layout is looked up by binary search, so its rows are
-        // sorted. The compact layout keeps declaration order because `addr` is
-        // the prefix sum of the hand-written table's order, and a firmware
-        // table is not required to be id-sorted.
+        // sorted. The compact layout assigns `addr` as the prefix sum of the
+        // hand-written table's declaration order, then sorts so lookup can
+        // bisect on first_id; `addr` travels with its row.
         if profile.layout == ParameterLayout::Tuple {
             rows.sort_by_key(|row| (row.entry.range.first, row.entry.range.last));
         }
@@ -164,6 +164,7 @@ pub fn compose_parameter_tables(
 
         if profile.layout == ParameterLayout::Compact {
             assign_compact_addrs(&mut rows, &base_source)?;
+            rows.sort_by_key(|row| (row.entry.range.first, row.entry.range.last));
         }
 
         let mut merged = (*profile).clone();
