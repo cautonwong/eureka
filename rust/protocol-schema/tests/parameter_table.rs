@@ -871,3 +871,90 @@ fn compact_block_above_uint16_is_rejected() {
     .expect_err("composition must reject an over-block compact table");
     assert_eq!(err.rule_id, "PARAM_COMPACT_OVERFLOW");
 }
+
+const COMPACT_PAIR: &str = r#"
+kind: parameter_table
+name: compact_pair
+prefix: cq
+role: profile
+layout: compact
+init_direct:
+  - { first: 0x0100, last: 0x0101 }
+entries:
+  - ids: { first: 0x0100, last: 0x0103 }
+    len: 2
+    default: init_Pair
+  - ids: { first: 0x0200, last: 0x0201 }
+    len: 2
+    default: init_PairB
+"#;
+
+#[test]
+fn compact_param_check_rejects_corrupt_rows() {
+    let schema = loaded("compact_pair.yaml", "nd-profiles-stategrid", COMPACT_PAIR);
+    let base = generated_text(&[schema]);
+    if Command::new("gcc").arg("--version").output().is_err() {
+        return;
+    }
+    let harness = r#"
+#include "compact_pair_param_table.h"
+const uint8_t init_Pair[16] = { 0u };
+const uint8_t init_PairB[6] = { 0u };
+int main(void) { return nd_cq_param_check() != 0; }
+"#;
+    let run = |text: &str, want_ok: bool| {
+        let tmp = tempfile::tempdir().unwrap();
+        fs::write(tmp.path().join("compact_pair_param_table.h"), text).unwrap();
+        let src = tmp.path().join("check.c");
+        fs::write(&src, harness).unwrap();
+        let exe = tmp.path().join("check");
+        let out = Command::new("gcc")
+            .args(["-std=c11", "-Wall", "-Wextra", "-Werror", "-pedantic"])
+            .arg("-I")
+            .arg(tmp.path())
+            .arg(&src)
+            .arg("-o")
+            .arg(&exe)
+            .output()
+            .expect("run gcc");
+        assert!(
+            out.status.success(),
+            "host gcc failed:\n{}",
+            String::from_utf8_lossy(&out.stderr)
+        );
+        let ran = Command::new(&exe).output().expect("run host check");
+        assert_eq!(
+            ran.status.success(),
+            want_ok,
+            "nd_cq_param_check verdict for mutation:\n{text}"
+        );
+    };
+    run(&base, true);
+    for (label, from, to) in [
+        (
+            "last row id wrap",
+            "{ 0x0200u, 2u, 2u, 10u }",
+            "{ 0xFFFFu, 2u, 2u, 10u }",
+        ),
+        (
+            "addr outside the block",
+            "{ 0x0200u, 2u, 2u, 10u }",
+            "{ 0x0200u, 2u, 2u, 11u }",
+        ),
+        (
+            "overlapping addr",
+            "{ 0x0200u, 2u, 2u, 10u }",
+            "{ 0x0200u, 2u, 2u, 9u }",
+        ),
+        ("null default data", "{ 0u, init_Pair },", "{ 0u, NULL },"),
+        (
+            "inverted init range",
+            "{ 0x0100u, 0x0101u },",
+            "{ 0x0101u, 0x0100u },",
+        ),
+    ] {
+        let mutated = base.replacen(from, to, 1);
+        assert_ne!(mutated, base, "mutation {label:?} did not apply");
+        run(&mutated, false);
+    }
+}

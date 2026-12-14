@@ -1949,22 +1949,22 @@ fn generate_compact_parameter_table_header(p: &ParameterTableSchema) -> Generate
     );
 
     let _ = writeln!(s, "static inline int nd_{pfx}_param_check(void) {{");
-    s.push_str("    size_t i;\n");
+    s.push_str("    size_t i, j;\n");
     s.push_str("    uint32_t total = 0u;\n");
     let _ = writeln!(
         s,
-        "    if (ND_{pfx_up}_PARAM_RANGE_COUNT == 0u) {{\n        return -1;\n    }}\n    for (i = 0u; i < ND_{pfx_up}_PARAM_RANGE_COUNT; ++i) {{\n        const nd_param_compact_t *row = &k_{pfx}_param_rows[i];\n        if (row->count == 0u || row->len == 0u) {{\n            return -1;\n        }}\n        if (i > 0u) {{\n            const nd_param_compact_t *prev = &k_{pfx}_param_rows[i - 1u];\n            uint32_t prev_end = (uint32_t)prev->first_id + (uint32_t)prev->count;\n            if (prev_end > (uint32_t)row->first_id) {{\n                return -1;\n            }}\n        }}\n        total += (uint32_t)row->count * row->len + 2u;\n        if (total > 65535u) {{\n            return -1;\n        }}\n    }}\n    if (total != ND_{pfx_up}_PARAM_BLOCK_BYTES) {{\n        return -1;\n    }}"
+        "    if (ND_{pfx_up}_PARAM_RANGE_COUNT == 0u) {{\n        return -1;\n    }}\n    for (i = 0u; i < ND_{pfx_up}_PARAM_RANGE_COUNT; ++i) {{\n        const nd_param_compact_t *row = &k_{pfx}_param_rows[i];\n        uint32_t row_bytes;\n        if (row->count == 0u || row->len == 0u) {{\n            return -1;\n        }}\n        row_bytes = (uint32_t)row->count * (uint32_t)row->len + 2u;\n        if ((uint32_t)row->first_id + (uint32_t)row->count > 65536u) {{\n            return -1;\n        }}\n        if ((uint32_t)row->addr + row_bytes > ND_{pfx_up}_PARAM_BLOCK_BYTES) {{\n            return -1;\n        }}\n        if (i > 0u) {{\n            const nd_param_compact_t *prev = &k_{pfx}_param_rows[i - 1u];\n            uint32_t prev_end = (uint32_t)prev->first_id + (uint32_t)prev->count;\n            if (prev_end > (uint32_t)row->first_id) {{\n                return -1;\n            }}\n        }}\n        for (j = 0u; j < i; ++j) {{\n            uint32_t other = (uint32_t)k_{pfx}_param_rows[j].addr;\n            uint32_t other_end = other + (uint32_t)k_{pfx}_param_rows[j].count * (uint32_t)k_{pfx}_param_rows[j].len + 2u;\n            if (other < (uint32_t)row->addr + row_bytes && (uint32_t)row->addr < other_end) {{\n                return -1;\n            }}\n        }}\n        total += row_bytes;\n        if (total > 65535u) {{\n            return -1;\n        }}\n    }}\n    if (total != ND_{pfx_up}_PARAM_BLOCK_BYTES) {{\n        return -1;\n    }}"
     );
     if default_count > 0 {
         let _ = writeln!(
             s,
-            "    for (i = 0u; i < ND_{pfx_up}_PARAM_DEFAULT_COUNT; ++i) {{\n        uint16_t row = k_{pfx}_param_defaults[i].row;\n        if (row >= ND_{pfx_up}_PARAM_RANGE_COUNT) {{\n            return -1;\n        }}\n        if (i > 0u && k_{pfx}_param_rows[k_{pfx}_param_defaults[i - 1u].row].first_id >= k_{pfx}_param_rows[row].first_id) {{\n            return -1;\n        }}\n    }}"
+            "    for (i = 0u; i < ND_{pfx_up}_PARAM_DEFAULT_COUNT; ++i) {{\n        uint16_t row = k_{pfx}_param_defaults[i].row;\n        if (row >= ND_{pfx_up}_PARAM_RANGE_COUNT) {{\n            return -1;\n        }}\n        if (k_{pfx}_param_defaults[i].data == NULL) {{\n            return -1;\n        }}\n        if (i > 0u && k_{pfx}_param_rows[k_{pfx}_param_defaults[i - 1u].row].first_id >= k_{pfx}_param_rows[row].first_id) {{\n            return -1;\n        }}\n    }}"
         );
     }
     if init_count > 0 {
         let _ = writeln!(
             s,
-            "    for (i = 1u; i < ND_{pfx_up}_PARAM_INIT_COUNT; ++i) {{\n        if (k_{pfx}_param_init_ranges[i - 1u].last_id >= k_{pfx}_param_init_ranges[i].first_id) {{\n            return -1;\n        }}\n    }}"
+            "    for (i = 0u; i < ND_{pfx_up}_PARAM_INIT_COUNT; ++i) {{\n        if (k_{pfx}_param_init_ranges[i].first_id > k_{pfx}_param_init_ranges[i].last_id) {{\n            return -1;\n        }}\n        if (i > 0u && k_{pfx}_param_init_ranges[i - 1u].last_id >= k_{pfx}_param_init_ranges[i].first_id) {{\n            return -1;\n        }}\n    }}"
         );
     }
     s.push_str("    return 0;\n}\n\n");
