@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Launcher for the repository's original Python west (used during app record/replay)."""
+
 import os
 import sys
 
