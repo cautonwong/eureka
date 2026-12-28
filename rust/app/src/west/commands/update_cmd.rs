@@ -7,6 +7,7 @@ use std::process::ExitCode;
 use crate::cli::west::commands::WestContext;
 use crate::cli::west::git;
 use crate::cli::west::help;
+use crate::cli::west::yaml_io;
 use crate::cli::west::manifest::{
     ImportFlag, Manifest, Project, QUAL_MANIFEST_REV_BRANCH, Submodules, is_group,
 };
@@ -655,4 +656,78 @@ fn post_checkout_help(ctx: &WestContext, proj: &Project, branch: &str) {
 
 fn is_full_sha(rev: &str) -> bool {
     rev.len() == 40 && rev.bytes().all(|b| b.is_ascii_hexdigit())
+}
+
+/// `hx sync`: `west update` plus an `hx.lock` source lockfile.
+///
+/// Not a west built-in; this is the hx Phase 0 entry point
+/// (dual-ecosystem registry RFC, EdgeC #647): one command that pulls
+/// every manifest project and records the resolved commits in
+/// `<topdir>/hx.lock` (lock-version 1, same shape as
+/// module-registry `ci/sync_fallback.py`) for source-level
+/// reproduction. `--no-lock` skips the lockfile; every other
+/// argument is passed through to `update`.
+pub fn run_sync(ctx: &WestContext, args: &[String]) -> ExitCode {
+    if args.iter().any(|a| a == "-h" || a == "--help") {
+        if let Some(h) = help::builtin_command_help("sync") {
+            print!("{h}");
+        }
+        return ExitCode::SUCCESS;
+    }
+    let Some(ref topdir) = ctx.topdir else {
+        return ctx.no_workspace_error("sync");
+    };
+    let write_lock = !args.iter().any(|a| a == "--no-lock");
+    let update_args: Vec<String> = args
+        .iter()
+        .filter(|a| a.as_str() != "--no-lock")
+        .cloned()
+        .collect();
+    let code = run(ctx, &update_args);
+    if code != ExitCode::SUCCESS || !write_lock {
+        return code;
+    }
+    match write_hx_lock(ctx, topdir) {
+        Ok(lock_path) => {
+            ctx.log
+                .inf(&format!("=== wrote {}", lock_path.display()), false);
+            ExitCode::SUCCESS
+        }
+        Err(e) => {
+            ctx.log.err(&format!("hx sync: failed to write hx.lock: {e}"), true);
+            ExitCode::from(1)
+        }
+    }
+}
+
+fn write_hx_lock(ctx: &WestContext, topdir: &Path) -> Result<PathBuf, String> {
+    let mf = Manifest::from_topdir(topdir, &ctx.config, ImportFlag::Default)?;
+    let mut projects = Vec::new();
+    for project in &mf.projects {
+        if project.is_manifest_project {
+            continue;
+        }
+        let commit = project.sha("HEAD").map_err(|e| {
+            format!(
+                "project {} is not synced ({}); hx.lock not written",
+                project.name, e
+            )
+        })?;
+        projects.push(serde_json::json!({
+            "name": project.name,
+            "url": project.url.clone().unwrap_or_default(),
+            "revision": project.revision,
+            "path": project.path,
+            "commit": commit,
+        }));
+    }
+    let lock = serde_json::json!({
+        "lock-version": 1,
+        "generated-by": "hx",
+        "projects": projects,
+    });
+    let lock_path = topdir.join("hx.lock");
+    fs::write(&lock_path, yaml_io::dump_yaml(&lock))
+        .map_err(|e| format!("{}: {e}", lock_path.display()))?;
+    Ok(lock_path)
 }
