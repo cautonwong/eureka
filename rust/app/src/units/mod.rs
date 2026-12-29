@@ -10,7 +10,7 @@ mod validate;
 pub fn dispatch(command: &str, matches: &ArgMatches) -> Option<ExitCode> {
     match command {
         "topdir" | "config" | "west" | "schema" | "modules" => Some(util::run(command, matches)),
-        "manifest" | "list" | "compare" | "diff" | "status" | "forall" | "grep" | "update"
+        "manifest" | "list" | "compare" | "diff" | "status" | "forall" | "grep" | "update" | "sync"
         | "ls-mod" => Some(validate::run(command, matches)),
         _ => None,
     }

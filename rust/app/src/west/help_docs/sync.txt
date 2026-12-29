@@ -1,0 +1,28 @@
+usage: hx sync [-h] [--no-lock] [update options] [PROJECT ...]
+
+hx extension (not a west built-in): run `west update` with the given
+options, then write <topdir>/hx.lock recording every manifest project's
+resolved full commit, so the synced source tree can be reproduced
+exactly (source-level reproduction; see `hx manifest --freeze` for the
+equivalent frozen manifest).
+
+hx.lock format (lock-version 1, compatible with module-registry
+ci/sync_fallback.py):
+  lock-version: 1
+  generated-by: hx
+  projects:
+    - name: <project>
+      url: <remote url>
+      revision: <manifest revision>
+      path: <workspace-relative path>
+      commit: <resolved 40-char commit>
+
+partial sync: PROJECT arguments are passed through to `west update`, so
+only the named projects are updated. hx.lock still records every
+manifest project, and is not written if any project is not synced yet;
+use --no-lock for a partial sync of a fresh workspace.
+
+optional arguments:
+  -h, --help            show this help message and exit
+  --no-lock             sync only; do not write hx.lock
+  all other arguments are passed through to `west update`
