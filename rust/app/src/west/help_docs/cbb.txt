@@ -1,0 +1,42 @@
+usage: hx cbb resolve [-h] [--registry DIR] --bom PATH|VERSION
+                      [--require CBB[@CONSTRAINT] ...]
+                      [--today YYYY-MM-DD] [--output PATH]
+
+hx extension (not a west built-in): resolve one version per CBB from a
+module-registry checkout (registry/<kind>/cbb-*.yaml entries plus
+boms/<version>/bom.yaml). --bom takes a bom.yaml path, or a version
+meaning <registry>/boms/<version>/bom.yaml. --registry defaults to the
+current directory.
+
+Resolution rules (fail-closed):
+  - BOM components pin an exact version+commit, which must match a
+    registered release exactly.
+  - --require and registry `requires` entries add version constraints:
+    ==, !=, >=, <=, >, <, comma-separated AND, a bare version means
+    exact, * means any. `requires` entries may be plain ids,
+    id@constraint strings, or {cbb: id, version: constraint} mappings.
+  - Unpinned CBBs resolve to the highest released version satisfying
+    every constraint; candidate/deprecated releases are only usable
+    when pinned by the BOM.
+  - Diamond dependencies are hard-blocked: if no single version of a
+    CBB satisfies all constraints, resolution fails and names every
+    demander.
+  - BOM overrides are checked first: an override whose `expires` date
+    has passed, or whose `expires_bom` is older than the BOM being
+    resolved, fails the resolution (expired overrides are red).
+  - Unknown CBBs/versions, commit mismatches, requires cycles, and
+    malformed registry or BOM files are errors, never skipped.
+
+Output is a resolution record (resolution-version 1) listing each
+resolved CBB with version, commit, status, source repo/path, and who
+required it, printed to stdout or written with --output.
+
+optional arguments:
+  -h, --help            show this help message and exit
+  --registry DIR        module-registry checkout (default: .)
+  --bom PATH|VERSION    bom.yaml path, or BOM version under the registry
+  --require CBB[@CONSTRAINT]
+                        additionally require a CBB (repeatable)
+  --today YYYY-MM-DD    date for override expiry checks (default: today, UTC)
+  --output PATH, -o PATH
+                        write the resolution record to PATH

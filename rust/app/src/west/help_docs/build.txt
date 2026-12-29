@@ -1,0 +1,36 @@
+usage: hx build [-h] [--no-sync] [--project PROJECT] [--record PATH]
+                [--artifact PATH ...] -- COMMAND [ARGS ...]
+
+hx extension (not a west built-in): sync the workspace, run a target
+build command, and write a build record. By default `hx sync` runs
+first (manifest pull + hx.lock); if sync fails, or any manifest
+project is not synced, the build does not run (fail-closed).
+
+The command runs in the workspace topdir, or in the named project's
+directory with --project. Everything after `--` is the build command,
+run directly without a shell.
+
+Build record (default <topdir>/hx-build-record.yaml, record-version 1):
+  status: success | failed
+  command: [the build command and its arguments]
+  cwd: workspace-relative directory the command ran in
+  started-at / finished-at: UTC timestamps, duration-secs
+  exit-code: build command exit code (null if it could not run)
+  failure: why the build failed (null on success)
+  projects: every manifest project with its resolved full commit
+  artifacts: each --artifact path with sha256 and size
+
+A failed command or a missing --artifact still writes a record with
+status: failed and exits non-zero (the build command's exit code is
+passed through when it has one). status: success is only written when
+the command succeeded and every declared artifact exists.
+
+optional arguments:
+  -h, --help            show this help message and exit
+  --no-sync             build the already-synced tree; do not run hx sync
+                        (still refuses to build if a project is unsynced)
+  --project PROJECT     run the command in this manifest project's directory
+  --record PATH         write the build record to PATH instead of
+                        <topdir>/hx-build-record.yaml
+  --artifact PATH       declare a build artifact (repeatable); hashed
+                        into the record, missing artifact fails the build

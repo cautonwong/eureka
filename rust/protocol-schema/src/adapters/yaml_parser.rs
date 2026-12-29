@@ -1,8 +1,9 @@
 use serde_json::{Map, Number, Value};
 
 /// Deterministic YAML 1.2 subset parser producing `serde_json::Value` (with `preserve_order`).
-/// Supports block maps/sequences, inline flow `[...]` / `{...}`, hex `0x...` integers,
-/// booleans, nulls, single/double-quoted strings, and `#` comments.
+/// Supports block maps/sequences, inline flow `[...]` / `{...}`, block scalars
+/// (`>`/`|` with `-`/`+` chomping), hex `0x...` integers, booleans, nulls,
+/// single/double-quoted strings, and `#` comments.
 pub fn parse_yaml(input: &str) -> Result<Value, String> {
     let lines = preprocess_lines(input);
     if lines.is_empty() {
@@ -23,11 +24,15 @@ struct Line {
 fn preprocess_lines(input: &str) -> Vec<Line> {
     let mut out: Vec<Line> = Vec::new();
     let mut flow_depth: i32 = 0;
+    let raw_lines: Vec<&str> = input.lines().collect();
+    let mut idx = 0usize;
 
-    for (idx, raw) in input.lines().enumerate() {
+    while idx < raw_lines.len() {
+        let raw = raw_lines[idx];
         let no_cr = raw.strip_suffix('\r').unwrap_or(raw);
         let stripped = strip_comment(no_cr);
         let trimmed = stripped.trim();
+        idx += 1;
         if trimmed.is_empty() || (flow_depth == 0 && (trimmed == "---" || trimmed == "...")) {
             continue;
         }
@@ -41,14 +46,138 @@ fn preprocess_lines(input: &str) -> Vec<Line> {
             continue;
         }
         let indent = no_cr.bytes().take_while(|&b| b == b' ').count();
+        // Block scalar (`key: >-`, `- |`, ...): consume the indented
+        // content lines raw (no comment stripping) and rewrite the
+        // header line as `key: "<content>"`.
+        if let Some((prefix, folded, chomping)) = block_scalar_header(trimmed) {
+            let (content, consumed) = collect_block_scalar(&raw_lines, idx, indent, folded, chomping);
+            idx += consumed;
+            let quoted = serde_json::to_string(&content).unwrap_or_else(|_| "\"\"".to_string());
+            out.push(Line {
+                line_no: idx - consumed,
+                indent,
+                text: format!("{prefix}{quoted}"),
+            });
+            continue;
+        }
         out.push(Line {
-            line_no: idx + 1,
+            line_no: idx,
             indent,
             text: trimmed.to_string(),
         });
         flow_depth = (flow_depth + delta).max(0);
     }
     out
+}
+
+/// If `trimmed` ends in a block-scalar indicator in value position,
+/// return (text prefix before the indicator, folded?, chomping char).
+fn block_scalar_header(trimmed: &str) -> Option<(String, bool, Option<char>)> {
+    let (prefix, indicator) = if let Some(rest) = trimmed.strip_prefix("- ") {
+        match split_kv(rest) {
+            Some((k, v)) => (format!("- {k}: "), v),
+            None => ("- ".to_string(), rest.trim()),
+        }
+    } else if let Some((k, v)) = split_kv(trimmed) {
+        (format!("{k}: "), v)
+    } else {
+        (String::new(), trimmed)
+    };
+    let mut chars = indicator.chars();
+    let folded = match chars.next() {
+        Some('>') => true,
+        Some('|') => false,
+        _ => return None,
+    };
+    let chomping = match chars.next() {
+        None => None,
+        Some(c @ ('-' | '+')) => Some(c),
+        _ => return None,
+    };
+    if chars.next().is_some() {
+        return None;
+    }
+    Some((prefix, folded, chomping))
+}
+
+/// Collect block-scalar content starting at `start` (lines after the
+/// header at `header_indent`). Returns (content, lines consumed).
+fn collect_block_scalar(
+    raw_lines: &[&str],
+    start: usize,
+    header_indent: usize,
+    folded: bool,
+    chomping: Option<char>,
+) -> (String, usize) {
+    let mut content_indent: Option<usize> = None;
+    let mut lines: Vec<String> = Vec::new();
+    let mut i = start;
+    while i < raw_lines.len() {
+        let raw = raw_lines[i].strip_suffix('\r').unwrap_or(raw_lines[i]);
+        if raw.trim().is_empty() {
+            // Blank lines belong to the scalar only if more content follows.
+            let mut j = i;
+            while j < raw_lines.len() && raw_lines[j].trim().is_empty() {
+                j += 1;
+            }
+            let next_indent = raw_lines
+                .get(j)
+                .map(|l| l.bytes().take_while(|&b| b == b' ').count());
+            match (content_indent, next_indent) {
+                (Some(ci), Some(ni)) if ni >= ci => {
+                    for _ in i..j {
+                        lines.push(String::new());
+                    }
+                    i = j;
+                    continue;
+                }
+                _ => break,
+            }
+        }
+        let indent = raw.bytes().take_while(|&b| b == b' ').count();
+        let ci = match content_indent {
+            Some(ci) => ci,
+            None => {
+                if indent <= header_indent {
+                    break;
+                }
+                content_indent = Some(indent);
+                indent
+            }
+        };
+        if indent < ci {
+            break;
+        }
+        lines.push(raw[ci..].to_string());
+        i += 1;
+    }
+
+    let mut content = if folded {
+        let mut out = String::new();
+        for line in &lines {
+            if line.is_empty() {
+                out.push('\n');
+            } else {
+                if !out.is_empty() && !out.ends_with('\n') {
+                    out.push(' ');
+                }
+                out.push_str(line);
+            }
+        }
+        out
+    } else {
+        lines.join("\n")
+    };
+    match chomping {
+        Some('-') => {}
+        Some('+') => content.push('\n'),
+        _ => {
+            if !content.is_empty() {
+                content.push('\n');
+            }
+        }
+    }
+    (content, i - start)
 }
 
 fn flow_bracket_delta(s: &str) -> i32 {
@@ -400,4 +529,30 @@ fn split_flow_items(inner: &str) -> Result<Vec<&str>, String> {
         out.push(tail);
     }
     Ok(out)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn folded_block_scalar() {
+        let v = parse_yaml("description: >-\n  first line\n  second line\nname: x\n").unwrap();
+        assert_eq!(v["description"], "first line second line");
+        assert_eq!(v["name"], "x");
+    }
+
+    #[test]
+    fn literal_block_scalar_in_sequence_item() {
+        let v = parse_yaml("items:\n  - evidence: |-\n      line one\n      line two\n    result: pass\n").unwrap();
+        assert_eq!(v["items"][0]["evidence"], "line one\nline two");
+        assert_eq!(v["items"][0]["result"], "pass");
+    }
+
+    #[test]
+    fn block_scalar_blank_line_and_default_chomping() {
+        let v = parse_yaml("text: >\n  para one\n\n  para two\nother: 1\n").unwrap();
+        assert_eq!(v["text"], "para one\npara two\n");
+        assert_eq!(v["other"], 1);
+    }
 }

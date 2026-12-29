@@ -1,3 +1,5 @@
+pub mod build_cmd;
+pub mod cbb_cmd;
 pub mod config_cmd;
 pub mod forall_grep;
 pub mod init_cmd;
@@ -166,6 +168,8 @@ fn dispatch_command(
         "init" => init_cmd::run(ctx, cmd_args),
         "update" => update_cmd::run(ctx, cmd_args),
         "sync" => update_cmd::run_sync(ctx, cmd_args),
+        "build" => build_cmd::run(ctx, cmd_args),
+        "cbb" => cbb_cmd::run(ctx, cmd_args),
         "status" => status_diff_compare::run_status(ctx, cmd_args),
         "diff" => status_diff_compare::run_diff(ctx, cmd_args),
         "compare" => status_diff_compare::run_compare(ctx, cmd_args),
