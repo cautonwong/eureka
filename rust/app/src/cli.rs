@@ -31,6 +31,8 @@ pub fn command() -> Command {
         .disable_help_subcommand(true)
         .args_conflicts_with_subcommands(true)
         .arg(rest())
+        .subcommand(passthrough_subcommand("build"))
+        .subcommand(passthrough_subcommand("cbb"))
         .subcommand(passthrough_subcommand("compare"))
         .subcommand(passthrough_subcommand("config"))
         .subcommand(passthrough_subcommand("diff"))
